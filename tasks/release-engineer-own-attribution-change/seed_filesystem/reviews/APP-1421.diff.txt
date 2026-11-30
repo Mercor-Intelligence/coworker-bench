@@ -1,0 +1,37 @@
+APP-1421 Cart badge count refreshes on app resume
+Author: William Alfaro
+
+--- a/android/app/src/main/java/com/nestfield/app/home/HomeActivity.kt
++++ b/android/app/src/main/java/com/nestfield/app/home/HomeActivity.kt
+@@ -58,6 +58,14 @@ class HomeActivity : AppCompatActivity() {
+     override fun onResume() {
+         super.onResume()
+         consentGate.startSdksIfConsented()
++        lifecycleScope.launch {
++            cartRepository.cartCount()
++                .collect { count -> bottomNav.setCartBadge(count) }
++        }
++    }
++
++    override fun onPause() {
++        super.onPause()
+     }
+
+--- a/ios/Table & Hearth/Home/HomeViewController.swift
++++ b/ios/Table & Hearth/Home/HomeViewController.swift
+@@ -41,6 +41,16 @@ final class HomeViewController: UIViewController {
+     override func viewDidLoad() {
+         super.viewDidLoad()
+         configureTabs()
++        NotificationCenter.default.addObserver(
++            self,
++            selector: #selector(refreshCartBadge),
++            name: UIApplication.willEnterForegroundNotification,
++            object: nil)
++    }
++
++    @objc private func refreshCartBadge() {
++        Task { @MainActor in
++            tabBarItemCart.badgeValue = try? await cartService.count().description
++        }
+     }

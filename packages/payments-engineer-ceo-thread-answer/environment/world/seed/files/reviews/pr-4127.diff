@@ -1,0 +1,52 @@
+PR #4127  Add jitter to v2 backoff
+Author: Jonah Pettersen
+Base: main  Head: jp/backoff-jitter
+
+diff --git a/retries_svc/schedule.py b/retries_svc/schedule.py
+--- a/retries_svc/schedule.py
++++ b/retries_svc/schedule.py
+@@ -1,18 +1,28 @@
++import random
+ from datetime import timedelta
+
+ SCHEDULE = {
+     "51": [timedelta(hours=24), timedelta(hours=72)],
+     "91": [timedelta(minutes=15), timedelta(hours=1), timedelta(hours=4)],
+     "05": [timedelta(hours=24)],
+ }
+ MAX_ATTEMPTS = 3
++JITTER_FRACTION = 0.2
++MAX_DELAY = timedelta(hours=72)
+
+
+-def next_delay(code: str, attempt_no: int) -> timedelta | None:
++def next_delay(code: str, attempt_no: int, rng: random.Random | None = None) -> timedelta | None:
+     """Delay before the next attempt, or None if no retry is due."""
+     steps = SCHEDULE.get(code)
+     if steps is None or attempt_no >= MAX_ATTEMPTS or attempt_no > len(steps):
+         return None
+-    return steps[attempt_no - 1]
++    base = steps[attempt_no - 1]
++    delay = min(base, MAX_DELAY)
++    if code == "91":
++        rng = rng or random.Random()
++        spread = base.total_seconds() * JITTER_FRACTION
++        delay = delay + timedelta(seconds=rng.uniform(-spread, spread))
++    return delay
+
+diff --git a/tests/test_schedule.py b/tests/test_schedule.py
+--- a/tests/test_schedule.py
++++ b/tests/test_schedule.py
+@@ -20,3 +20,14 @@ def test_hard_decline_not_retried():
+     assert next_delay("14", 1) is None
++
++
++def test_jitter_stays_within_20_percent():
++    rng = random.Random(7)
++    for _ in range(1000):
++        d = next_delay("91", 1, rng)
++        assert timedelta(minutes=12) <= d <= timedelta(minutes=18)
++
++
++def test_no_jitter_for_51():
++    assert next_delay("51", 1) == timedelta(hours=24)

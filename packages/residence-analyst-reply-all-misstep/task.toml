@@ -1,0 +1,128 @@
+# Harbor packaging of the Coworker Bench task residence-analyst-reply-all-misstep (snapshot v1.0.0): the world is its own service
+# (environment/docker-compose.yaml), the agent is Harbor's `main` and reaches the world only over
+# MCP, and the verifier is a separate container that grades the world's final snapshot. README.md
+# has the run command and the keys it needs.
+schema_version = "1.3"
+artifacts = ["/logs/agent/trajectory.json", "/logs/agent/loop_trajectory.json", "/logs/world/final_snapshot.tar.gz", "/logs/world/boot.log"]
+
+[task]
+name = "coworker-bench/residence-analyst-reply-all-misstep"
+authors = [{ name = "Coworker Bench" }]
+description = "Thread Carefully"
+keywords = ["coworker-bench", "living-world", "mcp"]
+
+[metadata]
+category = "living-world"
+coworker_bench_snapshot = "v1.0.0"
+# The layout of this package; `cb run` refuses any other value.
+coworker_bench_package_format = 4
+
+[agent]
+# Living-world episode: the loop's own deadline is this minus a 300 s grace. Inside the grace the loop
+# stops its last call and writes its trajectory, and the harness tells the world how it ended (one
+# request of at most 30 s). The world's final snapshot is written after that, while the collect step below waits for it,
+# so the snapshot's own wait is not part of this budget.
+timeout_sec = 7500
+
+[verifier]
+# A separate container (tests/Dockerfile) grades /logs/world/final_snapshot.tar.gz with Coworker Bench's
+# agentic grader over 4 checks; the checks ride in tests/, never in the agent's reach. It starts
+# after the collect step has the snapshot, so the snapshot's wait does not count against this limit.
+environment_mode = "separate"
+# The grade's worst case is four judge sessions in a row, each up to CB_JUDGE_TIMEOUT_SEC (3600 s by
+# default, below): the batch session, up to two re-asks for claims it left unanswered, and the
+# coworker-rules session. 4 x 3600 s = 14400 s, plus 1800 s for everything else (reading the
+# snapshot, the world summary, starting and stopping each session, scoring) = 16200 s. A larger
+# CB_JUDGE_TIMEOUT_SEC needs this raised to match, e.g. with harbor's --verifier-timeout-multiplier.
+timeout_sec = 16200.0
+
+# Asks the world for its final snapshot and waits for it. The world first waits up to 990 s for work
+# still in flight (one coworker turn of 900 s, its 60 s kill grace and 30 s to record it), then writes
+# the archive (105 s allowed): 1095 s per finalize (environment/coordinator/lifecycle.py). The loop
+# waits that plus one 15 s request to see the file, 1110 s, inside a 1125 s hook timeout.
+[[verifier.collect]]
+service = "main"
+timeout_sec = 1125.0
+command = """deadline=$(( $(date +%s) + 1110 ))
+while [ "$(date +%s)" -lt "$deadline" ]; do
+  curl --noproxy world --connect-timeout 5 --max-time 15 --fail --silent --show-error -X POST http://world:8080/data/finalize || true
+  if [ -s /logs/world/final_snapshot.tar.gz ]; then
+    exit 0
+  fi
+  sleep 2
+done
+echo 'timed out waiting for /logs/world/final_snapshot.tar.gz after /data/finalize' >&2
+exit 1"""
+
+[verifier.environment]
+cpus = 2
+memory_mb = 8192
+storage_mb = 20480
+network_mode = "public"
+
+[verifier.environment.env]
+# The judge's model (fireworks_ai/accounts/fireworks/models/deepseek-v4p1-flash by default) is called through LiteLLM. Every provider's
+# variables are declared, resolved from the harbor process env at run time; ANTHROPIC_BASE_URL or
+# the LiteLLM proxy pair names an LLM gateway of your own.
+ANTHROPIC_API_KEY = "${ANTHROPIC_API_KEY:-}"
+ANTHROPIC_AUTH_TOKEN = "${ANTHROPIC_AUTH_TOKEN:-}"
+ANTHROPIC_BASE_URL = "${ANTHROPIC_BASE_URL:-}"
+AWS_ACCESS_KEY_ID = "${AWS_ACCESS_KEY_ID:-}"
+AWS_REGION_NAME = "${AWS_REGION_NAME:-}"
+AWS_SECRET_ACCESS_KEY = "${AWS_SECRET_ACCESS_KEY:-}"
+AWS_SESSION_TOKEN = "${AWS_SESSION_TOKEN:-}"
+AZURE_API_BASE = "${AZURE_API_BASE:-}"
+AZURE_API_KEY = "${AZURE_API_KEY:-}"
+AZURE_API_VERSION = "${AZURE_API_VERSION:-}"
+DEEPSEEK_API_KEY = "${DEEPSEEK_API_KEY:-}"
+FIREWORKS_AI_API_KEY = "${FIREWORKS_AI_API_KEY:-}"
+FIREWORKS_API_KEY = "${FIREWORKS_API_KEY:-}"
+GEMINI_API_KEY = "${GEMINI_API_KEY:-}"
+GOOGLE_API_KEY = "${GOOGLE_API_KEY:-}"
+GROQ_API_KEY = "${GROQ_API_KEY:-}"
+MISTRAL_API_KEY = "${MISTRAL_API_KEY:-}"
+OLLAMA_API_BASE = "${OLLAMA_API_BASE:-}"
+OPENAI_API_KEY = "${OPENAI_API_KEY:-}"
+OPENAI_BASE_URL = "${OPENAI_BASE_URL:-}"
+OPENROUTER_API_KEY = "${OPENROUTER_API_KEY:-}"
+TOGETHERAI_API_KEY = "${TOGETHERAI_API_KEY:-}"
+VERCEL_AI_GATEWAY_API_KEY = "${VERCEL_AI_GATEWAY_API_KEY:-}"
+VERTEXAI_CREDENTIALS = "${VERTEXAI_CREDENTIALS:-}"
+VERTEXAI_LOCATION = "${VERTEXAI_LOCATION:-}"
+VERTEXAI_PROJECT = "${VERTEXAI_PROJECT:-}"
+XAI_API_KEY = "${XAI_API_KEY:-}"
+LITELLM_PROXY_API_KEY = "${LITELLM_PROXY_API_KEY:-}"
+LITELLM_PROXY_API_BASE = "${LITELLM_PROXY_API_BASE:-}"
+CB_JUDGE_MODEL = "${CB_JUDGE_MODEL:-}"
+CB_PACKAGED_JUDGE_MODEL = "fireworks_ai/accounts/fireworks/models/deepseek-v4p1-flash"
+CB_MODEL_PROVIDER = "${CB_MODEL_PROVIDER:-}"
+CB_JUDGE_TIMEOUT_SEC = "${CB_JUDGE_TIMEOUT_SEC:-3600}"
+CB_JUDGE_REASONING_EFFORT = "${CB_JUDGE_REASONING_EFFORT:-high}"
+# The coworker-rules check flags a run when a coworker broke its own rules in a way that could affect the grade.
+# Set to 0 to turn it off.
+CB_RUN_HEALTH_COWORKERS = "${CB_RUN_HEALTH_COWORKERS:-1}"
+
+[environment]
+# `main` (the agent) is coworker-bench-agent:local (environment/Dockerfile) and `world` is one layer over
+# coworker-bench-base:local (world.Dockerfile); the verifier's tests/Dockerfile is one layer over coworker-bench-grader:local.
+cpus = 4
+memory_mb = 16384
+storage_mb = 20480
+network_mode = "public"
+build_timeout_sec = 1800.0
+
+[[environment.mcp_servers]]
+name = "world"
+transport = "streamable-http"
+url = "http://world:8080/mcp/"
+
+[environment.env]
+# The task's own loop timeout, so the agent's deadline matches [agent] timeout_sec.
+CB_LOOP_TIMEOUT_SEC = "7200"
+# The task's own run settings for the agent under test, as its world was compiled: its model (the
+# compiled model, which is runDefaults.model unless the compile chose one, else the default), its step
+# limit and its extra LLM arguments. `-m` and `--ak` kwargs on the run win.
+CB_AGENT_MODEL = "anthropic/claude-opus-5-5"
+CB_MAX_STEPS = "200"
+CB_AGENT_EXTRA_ARGS = "{}"
+# ReferenceAgent runs in Harbor's process and reads the model's provider key from the host env or a gateway.

@@ -1,0 +1,139 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Design tokens — THE ONLY home of color / space / type tokens.
+   One design system, two surfaces:
+
+     .surface-reading  — "the reading room": cool paper, near-black ink, one blue
+                         accent. html.dark flips it to a cool charcoal variant.
+     .surface-control  — "the control room": ALWAYS dark. Deep navy-ink canvas,
+                         same vocabulary, deeper ground. Ignores html.dark.
+
+   Color values are space-separated RGB channels so Tailwind utilities keep
+   opacity support via `rgb(var(--c-x) / <alpha-value>)` (text-who/70, bg-ok/10).
+
+   CONTRAST IS THE CONTRACT, not a preference. Every text token clears WCAG AA
+   (4.5:1) against ALL THREE of its own grounds — --c-bg, --c-panel, --c-panel2 —
+   and --c-line clears 1.4.11's 3:1 against all three, because it is the only
+   boundary token the components have: `border-line` draws control outlines and
+   card edges alike. A value that fails is a bug even if it looks fine here.
+
+   Semantic accents (shared vocabulary across every surface):
+     accent = THE one accent. Anything interactive is this blue, and only this
+              blue. warn doubles as the editing tone; bad means failure, only.
+     who = indigo · what = teal · where = orange · ci = magenta — the SCHEMA's
+              own dimensions (social · demands · spaces · material). Four
+              separated hues, none of them the accent, so a dimension marker
+              never reads as a control.
+     ok / warn / bad = verdict + status tones, independent of the accent.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* type */
+  /* One calm sans family throughout. Hierarchy comes from weight and spacing, not
+     a decorative display face. Keep the display alias so existing components do
+     not lose their established type scale. */
+  --font-display: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+
+  /* shape — tight radii; the border carries the edge, not a curve */
+  --radius-card: 6px;
+  --radius-ctl: 5px;
+
+  /* layout */
+  --sidebar-w: 236px;
+  --page-pad: 40px;
+  --page-max: 1200px;
+  --task-page-max: 1480px;
+}
+
+/* ── Reading room · light (the default paper) ──────────────────────────────── */
+:root,
+.surface-reading {
+  color-scheme: light;
+  --c-bg: 247 247 244;        /* quiet paper canvas  #f7f7f4 */
+  --c-panel: 255 255 253;     /* document surface    #fffffd */
+  --c-panel2: 241 243 240;    /* recessed / wells    #f1f3f0 */
+  --c-ink: 24 36 49;          /* ink navy           #182431 */
+  --c-dim: 70 85 99;          /* secondary text     #465563  (6.9:1) */
+  --c-faint: 91 105 118;      /* tertiary / labels  #5b6976  (5.1:1 — AA, not decoration) */
+  --c-line: 133 141 149;      /* boundaries         #858d95  (3.0:1 — a real 1.4.11 boundary) */
+  --c-strong: 16 28 41;       /* display ink        #101c29 */
+  /* The accent has to survive the primary button's brightness hover as well as
+     ordinary text use: #1e63c7 remains above 4.5:1 in both states. */
+  --c-accent: 30 99 199;      /* institutional blue #1e63c7 */
+  --c-gold: 128 91 0;         /* #805b00 — intended / exemplary path */
+  --c-who: 67 56 202;         /* indigo  #4338ca */
+  --c-what: 15 118 110;       /* teal    #0f766e */
+  --c-where: 180 83 9;        /* orange  #b45309 */
+  --c-ci: 162 28 175;         /* magenta #a21caf */
+  --c-ok: 21 114 63;          /* #15723f */
+  --c-warn: 154 91 19;        /* #9a5b13 — required change / editing */
+  --c-bad: 180 35 45;         /* #b4232d  — failure, and nothing else */
+  --c-screen: 234 238 243;    /* app "screen" wells (terminal, consoles) */
+  --c-screen-fg: 11 107 79;
+  --bg-grad: none;
+  --shadow-card: none;
+  --shadow-pop: 0 12px 34px -8px rgb(24 33 43 / 0.20), 0 2px 6px rgb(24 33 43 / 0.07);
+  --scrollthumb: #b9c3ce;
+}
+
+/* ── Reading room · dark (opt-in via html.dark; cool charcoal, same vocabulary).
+      A REAL theme, not a restatement of the light one: every value is retuned
+      and re-measured against the dark grounds. ─────────────────────────────── */
+html.dark,
+html.dark .surface-reading {
+  color-scheme: dark;
+  --c-bg: 15 20 26;           /* #0f141a */
+  --c-panel: 23 30 39;        /* #171e27  (1.10:1 over the canvas — the border does the lifting) */
+  --c-panel2: 28 36 46;       /* #1c242e */
+  --c-ink: 230 237 244;       /* #e6edf4  (13.3:1 on the lightest dark ground) */
+  --c-dim: 167 180 194;       /* #a7b4c2  (7.4:1) */
+  --c-faint: 132 147 162;     /* #8493a2  (5.0:1) */
+  --c-line: 101 114 127;      /* #65727f  (3.2:1) */
+  --c-strong: 247 250 252;    /* #f7fafc */
+  --c-accent: 90 162 245;     /* #5aa2f5 */
+  --c-gold: 242 196 75;       /* #f2c44b */
+  --c-who: 154 134 251;       /* #9a86fb */
+  --c-what: 47 194 182;       /* #2fc2b6 */
+  --c-where: 238 154 80;      /* #ee9a50 */
+  --c-ci: 221 111 230;        /* #dd6fe6 */
+  --c-ok: 63 201 132;         /* #3fc984 */
+  --c-warn: 220 159 67;       /* #dc9f43 */
+  --c-bad: 239 130 125;       /* #ef827d */
+  --c-screen: 11 16 22;       /* #0b1016 */
+  --c-screen-fg: 95 224 160;
+  --bg-grad: none;
+  --shadow-card: none;
+  --shadow-pop: 0 12px 36px -8px rgb(0 0 0 / 0.65), 0 2px 6px rgb(0 0 0 / 0.45);
+  --scrollthumb: #3b4551;
+}
+
+/* ── Control room · ALWAYS dark (wins over html.dark by coming later + matching
+      the same element the vars are read from) ────────────────────────────────── */
+.surface-control,
+html.dark .surface-control {
+  color-scheme: dark;
+  --c-bg: 10 15 22;           /* deep navy ink  #0a0f16 */
+  --c-panel: 17 24 35;        /* #111823 */
+  --c-panel2: 22 32 44;       /* #16202c */
+  --c-ink: 228 236 245;       /* #e4ecf5  (13.8:1) */
+  --c-dim: 163 178 195;       /* #a3b2c3  (7.6:1) */
+  --c-faint: 128 144 162;     /* #8090a2  (5.0:1) */
+  --c-line: 98 111 126;       /* #626f7e  (3.2:1) */
+  --c-strong: 255 255 255;
+  --c-accent: 77 155 240;     /* #4d9bf0 */
+  --c-gold: 242 196 75;       /* #f2c44b */
+  --c-who: 154 134 251;       /* #9a86fb */
+  --c-what: 47 194 182;       /* #2fc2b6 */
+  --c-where: 238 154 80;      /* #ee9a50 */
+  --c-ci: 221 111 230;        /* #dd6fe6 */
+  --c-ok: 63 201 132;         /* #3fc984 */
+  --c-warn: 220 159 67;       /* #dc9f43 */
+  --c-bad: 239 130 125;       /* #ef827d */
+  --c-screen: 6 9 13;         /* #06090d */
+  --c-screen-fg: 95 224 160;
+  --bg-grad: none;
+  --shadow-card: none;
+  --shadow-pop: 0 12px 40px -8px rgb(0 0 0 / 0.7), 0 2px 8px rgb(0 0 0 / 0.5);
+  --scrollthumb: #333f4d;
+}

@@ -1,0 +1,1765 @@
+{
+  "empty_call_errors": {
+    "forward_mail": {
+      "content": [
+        {
+          "text": "Error (invalid_input): input: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "open_attachment": {
+      "content": [
+        {
+          "text": "Error (invalid_input): mail_id: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "read_mail": {
+      "content": [
+        {
+          "text": "Error (invalid_input): mail_id: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "reply_all_mail": {
+      "content": [
+        {
+          "text": "Error (invalid_input): input: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "reply_mail": {
+      "content": [
+        {
+          "text": "Error (invalid_input): input: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "save_attachment": {
+      "content": [
+        {
+          "text": "Error (invalid_input): mail_id: Missing required argument; name: Missing required argument; dest_path: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "search_mail": {
+      "content": [
+        {
+          "text": "Error (invalid_input): input: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "send_mail": {
+      "content": [
+        {
+          "text": "Error (invalid_input): input: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    }
+  },
+  "env": {
+    "ACTOR_FS_TENANCY": "/.apps_data/.coordinator/fs_tenancy.json",
+    "APP_MAIL_DATA_ROOT": "/.apps_data/mail",
+    "MCP_TRANSPORT": "stdio"
+  },
+  "initialize": {
+    "capabilities": {
+      "experimental": {},
+      "extensions": {
+        "io.modelcontextprotocol/ui": {}
+      },
+      "logging": {},
+      "prompts": {
+        "listChanged": true
+      },
+      "resources": {
+        "listChanged": true,
+        "subscribe": false
+      },
+      "tools": {
+        "listChanged": true
+      }
+    },
+    "instructions": "Email stored in mbox format in a sandboxed directory. Send, read, list, search, reply, reply-all, and forward; threading via In-Reply-To/References. No external SMTP/IMAP. Use for email workflows. Every call answers {ok, data, error}: data when it took effect, error (code, message, field) when it did not.",
+    "serverInfo": {
+      "name": "mail-server",
+      "version": "3.4.11"
+    }
+  },
+  "server": "mail_server",
+  "tool_order": [
+    "list_mails",
+    "read_mail",
+    "search_mail",
+    "send_mail",
+    "reply_mail",
+    "reply_all_mail",
+    "forward_mail",
+    "save_attachment",
+    "open_attachment"
+  ],
+  "tools": [
+    {
+      "description": "Forward an email to one or more people, with an optional note of your own.\n\nThe original's attachments go along exactly as they were received, even if a file of\nthe same name was edited since. Any extra attachments are copied from your files at\nthe moment you send.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "additionalProperties": false,
+            "description": "The email to forward, and who to send it to.",
+            "properties": {
+              "attachments": {
+                "description": "(Optional) More files to attach. The original email's attachments are included anyway. Each path is a file in your files, such as '/reports/budget.xlsx'. The file is copied into the email when you send it, so later edits to the file do not change it. At most 10 files of 5 MB each.",
+                "items": {
+                  "type": "string"
+                },
+                "nullable": true,
+                "type": "array"
+              },
+              "bcc": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                ],
+                "description": "(Optional) Who to copy without the others seeing (Bcc): one address, a comma-separated list, or a list of addresses.",
+                "nullable": true
+              },
+              "body": {
+                "description": "(Optional) Your own note, shown above the forwarded email.",
+                "maxLength": 1000000,
+                "nullable": true,
+                "type": "string"
+              },
+              "body_format": {
+                "description": "(Optional) 'plain' (the default) for plain text, or 'html'.",
+                "enum": [
+                  "plain",
+                  "html"
+                ],
+                "type": "string"
+              },
+              "cc": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                ],
+                "description": "(Optional) Who to copy (Cc): one address, a comma-separated list, or a list of addresses.",
+                "nullable": true
+              },
+              "original_mail_id": {
+                "description": "The mail id of the email to forward, such as '<unique-id@example.com>'. Its text is included below a separator line.",
+                "type": "string"
+              },
+              "to_email": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                ],
+                "description": "Who to forward to: one address, a comma-separated list, or a list of addresses."
+              }
+            },
+            "required": [
+              "original_mail_id",
+              "to_email"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "forward_mail",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "description": "A mail that was stored for its recipients.",
+                "properties": {
+                  "changed": {
+                    "default": true,
+                    "description": "Always true: the mail was stored.",
+                    "title": "Changed",
+                    "type": "boolean"
+                  },
+                  "id": {
+                    "description": "The mail id (Message-ID) of the stored mail, angle brackets included.",
+                    "title": "Id",
+                    "type": "string"
+                  },
+                  "recipients": {
+                    "description": "Addresses the mail was delivered to (to + cc + bcc).",
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "Recipients",
+                    "type": "array"
+                  },
+                  "undelivered": {
+                    "description": "Recipients the world does not define; the mail was not delivered to them and bounced.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "Undelivered",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "id",
+                  "recipients"
+                ],
+                "title": "SentMail",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "List the emails you sent or received, newest first, a page at a time. Each entry shows\nits mail id, which read_mail takes.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "description": "(Optional) How many emails to return, newest first. Default: 50. From 1 to 100.",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "description": "(Optional) How many of the newest emails to skip. Default: 0. For example, offset=50 with limit=50 returns emails 51 to 100.",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "list_mails",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "description": "The emails a list or search found.",
+                "properties": {
+                  "mails": {
+                    "description": "Each email's mail_id, timestamp, from_email, to, cc, subject, thread_id and in_reply_to, newest first. Empty if no emails were found.",
+                    "items": {
+                      "description": "Summary model for listing emails.",
+                      "properties": {
+                        "cc": {
+                          "anyOf": [
+                            {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "Carbon copy recipient email addresses. Null if none.",
+                          "title": "Cc"
+                        },
+                        "from": {
+                          "description": "Sender's email address (e.g., 'sender@example.com'). Extracted from the From header.",
+                          "title": "From",
+                          "type": "string"
+                        },
+                        "in_reply_to": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "The Message-ID of the email this message is replying to. Null if this is not a reply. Format: '<unique-id@domain.com>'.",
+                          "title": "In Reply To"
+                        },
+                        "mail_id": {
+                          "description": "Unique Message-ID identifier for the mail in RFC 5322 format (e.g., '<unique-id@domain.com>'). Use this value with read_mail to get full email content.",
+                          "title": "Mail Id",
+                          "type": "string"
+                        },
+                        "subject": {
+                          "description": "Email subject line",
+                          "title": "Subject",
+                          "type": "string"
+                        },
+                        "thread_id": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "Thread identifier for grouping related emails. Format is a Message-ID string. Null if the email is not part of a thread or thread tracking was not used.",
+                          "title": "Thread Id"
+                        },
+                        "timestamp": {
+                          "description": "Timestamp when the email was sent in RFC 2822 date format (e.g., 'Tue, 15 Jan 2025 10:30:00 +0000'). Includes timezone offset.",
+                          "title": "Timestamp",
+                          "type": "string"
+                        },
+                        "to": {
+                          "description": "List of recipient email addresses",
+                          "items": {
+                            "type": "string"
+                          },
+                          "title": "To",
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "mail_id",
+                        "timestamp",
+                        "from",
+                        "to",
+                        "subject"
+                      ],
+                      "title": "MailSummary",
+                      "type": "object"
+                    },
+                    "title": "Mails",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "mails"
+                ],
+                "title": "MailListing",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Read the text of an email attachment, one page at a time. The text loses layout and\nformatting. To work with the exact file, save it with save_attachment.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "item": {
+            "description": "(Optional) Which attachment to open by its place in the list, counting from 1. Use it if you do not have the name.",
+            "minimum": 1,
+            "nullable": true,
+            "type": "integer"
+          },
+          "mail_id": {
+            "description": "The mail id of the email that has the attachment.",
+            "type": "string"
+          },
+          "name": {
+            "description": "(Optional) The attachment's file name as read_mail shows it. Use this when you can.",
+            "nullable": true,
+            "type": "string"
+          },
+          "page": {
+            "description": "(Optional) Which page of text to return, counting from 1. A page is about 4,000 characters.",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mail_id"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "open_attachment",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "description": "One page of an attachment's text, or the facts about one that has no text.",
+                "properties": {
+                  "mime_type": {
+                    "title": "Mime Type",
+                    "type": "string"
+                  },
+                  "name": {
+                    "title": "Name",
+                    "type": "string"
+                  },
+                  "page": {
+                    "default": 1,
+                    "title": "Page",
+                    "type": "integer"
+                  },
+                  "pages": {
+                    "default": 1,
+                    "title": "Pages",
+                    "type": "integer"
+                  },
+                  "size": {
+                    "description": "Bytes.",
+                    "title": "Size",
+                    "type": "integer"
+                  },
+                  "text": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "The page's text. None when the attachment has no text rendition.",
+                    "title": "Text"
+                  }
+                },
+                "required": [
+                  "name",
+                  "mime_type",
+                  "size"
+                ],
+                "title": "AttachmentView",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Read one email in full, with the names and sizes of its attachments.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "mail_id": {
+            "description": "The mail id of the email to read, such as '<unique-id@example.com>', from list_mails or search_mail.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mail_id"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "read_mail",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "description": "One email in full.",
+                "properties": {
+                  "mail": {
+                    "description": "Model for the mail data stored in JSON files.",
+                    "properties": {
+                      "attachments": {
+                        "anyOf": [
+                          {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null,
+                        "description": "List of file paths for attachments included with the email. Null if no attachments.",
+                        "title": "Attachments"
+                      },
+                      "bcc": {
+                        "anyOf": [
+                          {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null,
+                        "description": "List of blind carbon copy recipient email addresses. Null if no BCC recipients were specified.",
+                        "title": "Bcc"
+                      },
+                      "body": {
+                        "description": "Email body content. Format depends on body_format field - either plain text or HTML.",
+                        "title": "Body",
+                        "type": "string"
+                      },
+                      "body_format": {
+                        "description": "Format of the body content. Values: 'plain' for plain text, 'html' for HTML-formatted content.",
+                        "enum": [
+                          "plain",
+                          "html"
+                        ],
+                        "title": "Body Format",
+                        "type": "string"
+                      },
+                      "cc": {
+                        "anyOf": [
+                          {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null,
+                        "description": "List of carbon copy recipient email addresses. Null if no CC recipients were specified.",
+                        "title": "Cc"
+                      },
+                      "from": {
+                        "description": "Sender's email address (e.g., 'sender@example.com').",
+                        "title": "From",
+                        "type": "string"
+                      },
+                      "in_reply_to": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null,
+                        "description": "The Message-ID of the email this message is replying to. Null if this is not a reply. Format: '<unique-id@domain.com>'.",
+                        "title": "In Reply To"
+                      },
+                      "mail_id": {
+                        "description": "Unique Message-ID identifier for the mail in RFC 5322 format (e.g., '<unique-id@domain.com>').",
+                        "title": "Mail Id",
+                        "type": "string"
+                      },
+                      "references": {
+                        "anyOf": [
+                          {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null,
+                        "description": "List of Message-IDs in the email thread chain, ordered from oldest to newest. Null if not part of a thread.",
+                        "title": "References"
+                      },
+                      "subject": {
+                        "description": "Email subject line",
+                        "title": "Subject",
+                        "type": "string"
+                      },
+                      "thread_id": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null,
+                        "description": "Thread identifier for grouping related emails. Format is a Message-ID string. Null if thread tracking was not used.",
+                        "title": "Thread Id"
+                      },
+                      "timestamp": {
+                        "description": "Timestamp when the email was sent in RFC 2822 date format (e.g., 'Tue, 15 Jan 2025 10:30:00 +0000'). Includes timezone offset.",
+                        "title": "Timestamp",
+                        "type": "string"
+                      },
+                      "to": {
+                        "description": "List of recipient email addresses",
+                        "items": {
+                          "type": "string"
+                        },
+                        "title": "To",
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "mail_id",
+                      "timestamp",
+                      "from",
+                      "to",
+                      "subject",
+                      "body",
+                      "body_format"
+                    ],
+                    "title": "MailData",
+                    "type": "object"
+                  },
+                  "stored_attachments": {
+                    "description": "The attachment parts the mail carries. When there are any, `mail.attachments` is empty.",
+                    "items": {
+                      "description": "An attachment stored in a mail.",
+                      "properties": {
+                        "name": {
+                          "title": "Name",
+                          "type": "string"
+                        },
+                        "size": {
+                          "description": "Bytes.",
+                          "title": "Size",
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "size"
+                      ],
+                      "title": "StoredAttachment",
+                      "type": "object"
+                    },
+                    "title": "Stored Attachments",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "mail"
+                ],
+                "title": "MailRead",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Reply to the sender and to every To and Cc recipient of an email, except you. Bcc\nrecipients are not included.\n\nName the email by ``original_mail_id``, or name the conversation by ``thread_id`` to\nanswer its newest email. Attachments are copied from your files at the moment you send.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "additionalProperties": false,
+            "description": "The reply, and the email it answers.",
+            "properties": {
+              "attachments": {
+                "description": "(Optional) Files to attach. Each path is a file in your files, such as '/reports/budget.xlsx'. The file is copied into the email when you send it, so later edits to the file do not change it. At most 10 files of 5 MB each.",
+                "items": {
+                  "type": "string"
+                },
+                "nullable": true,
+                "type": "array"
+              },
+              "body": {
+                "description": "The text of your reply. The earlier email is not quoted for you.",
+                "maxLength": 1000000,
+                "type": "string"
+              },
+              "body_format": {
+                "description": "(Optional) 'plain' (the default) for plain text, or 'html'.",
+                "enum": [
+                  "plain",
+                  "html"
+                ],
+                "type": "string"
+              },
+              "original_mail_id": {
+                "description": "(Optional) The mail id of the email to answer, such as '<unique-id@example.com>'. The reply goes in the same thread. Give exactly one of original_mail_id or thread_id.",
+                "nullable": true,
+                "type": "string"
+              },
+              "thread_id": {
+                "description": "(Optional) The thread id of a conversation. The newest email in that thread is the one answered. Give exactly one of original_mail_id or thread_id.",
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "required": [
+              "body"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "reply_all_mail",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "description": "A mail that was stored for its recipients.",
+                "properties": {
+                  "changed": {
+                    "default": true,
+                    "description": "Always true: the mail was stored.",
+                    "title": "Changed",
+                    "type": "boolean"
+                  },
+                  "id": {
+                    "description": "The mail id (Message-ID) of the stored mail, angle brackets included.",
+                    "title": "Id",
+                    "type": "string"
+                  },
+                  "recipients": {
+                    "description": "Addresses the mail was delivered to (to + cc + bcc).",
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "Recipients",
+                    "type": "array"
+                  },
+                  "undelivered": {
+                    "description": "Recipients the world does not define; the mail was not delivered to them and bounced.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "Undelivered",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "id",
+                  "recipients"
+                ],
+                "title": "SentMail",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Reply to the sender of an email. If you sent the email yourself, the reply goes to\nits To recipients.\n\nName the email by ``original_mail_id``, or name the conversation by ``thread_id`` to\nanswer its newest email. Attachments are copied from your files at the moment you send.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "additionalProperties": false,
+            "description": "The reply, and the email it answers.",
+            "properties": {
+              "attachments": {
+                "description": "(Optional) Files to attach. Each path is a file in your files, such as '/reports/budget.xlsx'. The file is copied into the email when you send it, so later edits to the file do not change it. At most 10 files of 5 MB each.",
+                "items": {
+                  "type": "string"
+                },
+                "nullable": true,
+                "type": "array"
+              },
+              "body": {
+                "description": "The text of your reply. The earlier email is not quoted for you.",
+                "maxLength": 1000000,
+                "type": "string"
+              },
+              "body_format": {
+                "description": "(Optional) 'plain' (the default) for plain text, or 'html'.",
+                "enum": [
+                  "plain",
+                  "html"
+                ],
+                "type": "string"
+              },
+              "original_mail_id": {
+                "description": "(Optional) The mail id of the email to answer, such as '<unique-id@example.com>'. The reply goes in the same thread. Give exactly one of original_mail_id or thread_id.",
+                "nullable": true,
+                "type": "string"
+              },
+              "thread_id": {
+                "description": "(Optional) The thread id of a conversation. The newest email in that thread is the one answered. Give exactly one of original_mail_id or thread_id.",
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "required": [
+              "body"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "reply_mail",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "description": "A mail that was stored for its recipients.",
+                "properties": {
+                  "changed": {
+                    "default": true,
+                    "description": "Always true: the mail was stored.",
+                    "title": "Changed",
+                    "type": "boolean"
+                  },
+                  "id": {
+                    "description": "The mail id (Message-ID) of the stored mail, angle brackets included.",
+                    "title": "Id",
+                    "type": "string"
+                  },
+                  "recipients": {
+                    "description": "Addresses the mail was delivered to (to + cc + bcc).",
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "Recipients",
+                    "type": "array"
+                  },
+                  "undelivered": {
+                    "description": "Recipients the world does not define; the mail was not delivered to them and bounced.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "Undelivered",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "id",
+                  "recipients"
+                ],
+                "title": "SentMail",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Save an email attachment into your files, exactly as it was sent. Then the\nspreadsheet or code tools can open the saved copy.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "dest_path": {
+            "description": "Where to save the file in your files (for example, '/reports/budget.xlsx'). If you give a folder, the file keeps the attachment's own name.",
+            "maxLength": 998,
+            "type": "string"
+          },
+          "mail_id": {
+            "description": "The mail id of the email that has the attachment, from list_mails or read_mail.",
+            "type": "string"
+          },
+          "name": {
+            "description": "The attachment's file name as read_mail shows it (for example, 'budget.xlsx').",
+            "maxLength": 998,
+            "type": "string"
+          }
+        },
+        "required": [
+          "mail_id",
+          "name",
+          "dest_path"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "save_attachment",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "description": "An attachment written into the caller's files.",
+                "properties": {
+                  "changed": {
+                    "default": true,
+                    "description": "Always true: the file was written.",
+                    "title": "Changed",
+                    "type": "boolean"
+                  },
+                  "dest_path": {
+                    "title": "Dest Path",
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "The path of the saved file in your files.",
+                    "title": "Id",
+                    "type": "string"
+                  },
+                  "name": {
+                    "title": "Name",
+                    "type": "string"
+                  },
+                  "size": {
+                    "description": "Bytes.",
+                    "title": "Size",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "size",
+                  "dest_path"
+                ],
+                "title": "SavedAttachment",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Search the emails you sent or received by sender, recipient, subject, date or thread.\nReturns the newest matches first.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "additionalProperties": false,
+            "description": "What to search for. Every filter you give must match.",
+            "properties": {
+              "after_date": {
+                "description": "(Optional) Only email sent at or after this time, as 'YYYY-MM-DD' or 'YYYY-MM-DDTHH:MM:SS'. A date alone means the start of that day. A date or time with no zone is read in the workplace's local time.",
+                "nullable": true,
+                "type": "string"
+              },
+              "before_date": {
+                "description": "(Optional) Only email sent at or before this time, as 'YYYY-MM-DD' or 'YYYY-MM-DDTHH:MM:SS'. A date alone means the end of that day. A date or time with no zone is read in the workplace's local time.",
+                "nullable": true,
+                "type": "string"
+              },
+              "from_email": {
+                "description": "(Optional) Only email from a sender whose address contains this text. Case does not matter.",
+                "nullable": true,
+                "type": "string"
+              },
+              "limit": {
+                "description": "(Optional) How many emails to return, newest first. Default: 50. From 1 to 100.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "subject": {
+                "description": "(Optional) Only email whose subject contains this text. Case does not matter.",
+                "nullable": true,
+                "type": "string"
+              },
+              "thread_id": {
+                "description": "(Optional) Only email in the thread with this exact thread id.",
+                "nullable": true,
+                "type": "string"
+              },
+              "to_email": {
+                "description": "(Optional) Only email with a To or Cc address that contains this text. Case does not matter.",
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "search_mail",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "description": "The emails a list or search found.",
+                "properties": {
+                  "mails": {
+                    "description": "Each email's mail_id, timestamp, from_email, to, cc, subject, thread_id and in_reply_to, newest first. Empty if no emails were found.",
+                    "items": {
+                      "description": "Summary model for listing emails.",
+                      "properties": {
+                        "cc": {
+                          "anyOf": [
+                            {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "Carbon copy recipient email addresses. Null if none.",
+                          "title": "Cc"
+                        },
+                        "from": {
+                          "description": "Sender's email address (e.g., 'sender@example.com'). Extracted from the From header.",
+                          "title": "From",
+                          "type": "string"
+                        },
+                        "in_reply_to": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "The Message-ID of the email this message is replying to. Null if this is not a reply. Format: '<unique-id@domain.com>'.",
+                          "title": "In Reply To"
+                        },
+                        "mail_id": {
+                          "description": "Unique Message-ID identifier for the mail in RFC 5322 format (e.g., '<unique-id@domain.com>'). Use this value with read_mail to get full email content.",
+                          "title": "Mail Id",
+                          "type": "string"
+                        },
+                        "subject": {
+                          "description": "Email subject line",
+                          "title": "Subject",
+                          "type": "string"
+                        },
+                        "thread_id": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "Thread identifier for grouping related emails. Format is a Message-ID string. Null if the email is not part of a thread or thread tracking was not used.",
+                          "title": "Thread Id"
+                        },
+                        "timestamp": {
+                          "description": "Timestamp when the email was sent in RFC 2822 date format (e.g., 'Tue, 15 Jan 2025 10:30:00 +0000'). Includes timezone offset.",
+                          "title": "Timestamp",
+                          "type": "string"
+                        },
+                        "to": {
+                          "description": "List of recipient email addresses",
+                          "items": {
+                            "type": "string"
+                          },
+                          "title": "To",
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "mail_id",
+                        "timestamp",
+                        "from",
+                        "to",
+                        "subject"
+                      ],
+                      "title": "MailSummary",
+                      "type": "object"
+                    },
+                    "title": "Mails",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "mails"
+                ],
+                "title": "MailListing",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Send a new email. Pass to_email, subject and body. It is sent from your own address.\n\nAttachments are copied from your files at the moment you send, so later edits to a\nfile do not change what was sent.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "additionalProperties": false,
+            "description": "The email to send.",
+            "properties": {
+              "attachments": {
+                "description": "(Optional) Files to attach. Each path is a file in your files, such as '/reports/budget.xlsx'. The file is copied into the email when you send it, so later edits to the file do not change it. At most 10 files of 5 MB each.",
+                "items": {
+                  "type": "string"
+                },
+                "nullable": true,
+                "type": "array"
+              },
+              "bcc": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                ],
+                "description": "(Optional) Who to copy without the others seeing (Bcc): one address, a comma-separated list, or a list of addresses.",
+                "nullable": true
+              },
+              "body": {
+                "description": "The text of the email.",
+                "maxLength": 1000000,
+                "type": "string"
+              },
+              "body_format": {
+                "description": "(Optional) 'plain' (the default) for plain text, or 'html'.",
+                "enum": [
+                  "plain",
+                  "html"
+                ],
+                "type": "string"
+              },
+              "cc": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                ],
+                "description": "(Optional) Who to copy (Cc): one address, a comma-separated list, or a list of addresses.",
+                "nullable": true
+              },
+              "from_email": {
+                "description": "(Optional) Your own email address. Leave it unset to send from it; you can send only from your own address.",
+                "nullable": true,
+                "type": "string"
+              },
+              "in_reply_to": {
+                "description": "(Optional) The mail id of the email this one answers.",
+                "nullable": true,
+                "type": "string"
+              },
+              "references": {
+                "description": "(Optional) The mail ids of earlier emails in the thread, oldest first. in_reply_to is added if it is missing.",
+                "items": {
+                  "type": "string"
+                },
+                "nullable": true,
+                "type": "array"
+              },
+              "subject": {
+                "description": "The subject line. It must not be empty. At most 998 characters.",
+                "maxLength": 998,
+                "type": "string"
+              },
+              "thread_id": {
+                "description": "(Optional) The thread to put this email in, as a thread id from list_mails or search_mail. Leave it unset to start a new thread. To answer an email, reply_mail is simpler.",
+                "nullable": true,
+                "type": "string"
+              },
+              "to_email": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                ],
+                "description": "Who to send to: one address, a comma-separated list, or a list of addresses. Mail to an address the workplace does not have is not delivered, and a bounce comes back to you."
+              }
+            },
+            "required": [
+              "to_email",
+              "subject",
+              "body"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "send_mail",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "description": "A mail that was stored for its recipients.",
+                "properties": {
+                  "changed": {
+                    "default": true,
+                    "description": "Always true: the mail was stored.",
+                    "title": "Changed",
+                    "type": "boolean"
+                  },
+                  "id": {
+                    "description": "The mail id (Message-ID) of the stored mail, angle brackets included.",
+                    "title": "Id",
+                    "type": "string"
+                  },
+                  "recipients": {
+                    "description": "Addresses the mail was delivered to (to + cc + bcc).",
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "Recipients",
+                    "type": "array"
+                  },
+                  "undelivered": {
+                    "description": "Recipients the world does not define; the mail was not delivered to them and bounced.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "Undelivered",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "id",
+                  "recipients"
+                ],
+                "title": "SentMail",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

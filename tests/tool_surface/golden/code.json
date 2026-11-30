@@ -1,0 +1,176 @@
+{
+  "empty_call_errors": {
+    "code_exec": {
+      "content": [
+        {
+          "text": "Error (invalid_input): request: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    }
+  },
+  "env": {
+    "APP_FS_ROOT": "/filesystem",
+    "CODE_EXEC_ALLOWED_ACTORS": "coordinator,target_agent",
+    "MCP_TRANSPORT": "stdio",
+    "SANDBOX_ROOT": "/filesystem"
+  },
+  "initialize": {
+    "capabilities": {
+      "experimental": {},
+      "extensions": {
+        "io.modelcontextprotocol/ui": {}
+      },
+      "logging": {},
+      "prompts": {
+        "listChanged": true
+      },
+      "resources": {
+        "listChanged": true,
+        "subscribe": false
+      },
+      "tools": {
+        "listChanged": true
+      }
+    },
+    "instructions": "Sandboxed execution of shell commands and Python in a persistent directory. Run scripts and create, modify or delete files; configurable command timeout. The sandbox has no network, so packages cannot be downloaded or installed. No persistent Python session across calls. Use for data analysis and scripting.",
+    "serverInfo": {
+      "name": "code-execution-server",
+      "version": "3.4.11"
+    }
+  },
+  "server": "code_execution_server",
+  "tool_order": [
+    "code_exec"
+  ],
+  "tools": [
+    {
+      "description": "Run a shell command and return what it printed. Pass the command as code (for example, 'ls -la'). To run Python, use 'python -c \"your_code\"', or write a script file and run it. Do not pass Python code on its own.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "request": {
+            "additionalProperties": false,
+            "description": "The shell command to run.",
+            "properties": {
+              "code": {
+                "description": "(Optional) The shell command to run in bash. It is not run as Python. You must pass it. Commands start in /filesystem, which holds the same files the file tools show at '/'. A command is stopped after 300 seconds. Examples: (1) Python one-liner: `python -c 'print(1+1)'` (2) Python script: `cat > script.py << 'EOF'\\nimport pandas\\nprint(pandas.__version__)\\nEOF && python script.py` (3) Shell commands: `ls -la`, `echo hello` (4) File operations: `mkdir mydir && touch mydir/file.txt`. Python has openpyxl, python-docx, pypdf, pandas, numpy, pyyaml and fpdf2 installed.",
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "code_exec",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "description": "A command that ran: how it ended and what it printed. A command that ran and failed still ran:\nthe call took effect, with a non-zero `exit_code`.",
+                "properties": {
+                  "exit_code": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The command's exit code: 0 when it succeeded. Null when it was stopped at the time limit.",
+                    "title": "Exit Code"
+                  },
+                  "output": {
+                    "description": "What the command printed: standard output, then any error output under 'Stderr output:', and the exit code when it failed. Output past 100,000 characters is cut off, or past 2,000 characters if it looks like HTML.",
+                    "title": "Output",
+                    "type": "string"
+                  },
+                  "timed_out": {
+                    "description": "True when the command ran past 300 seconds and was stopped.",
+                    "title": "Timed Out",
+                    "type": "boolean"
+                  },
+                  "truncated": {
+                    "description": "True when the output was cut off.",
+                    "title": "Truncated",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "exit_code",
+                  "output",
+                  "timed_out",
+                  "truncated"
+                ],
+                "title": "CodeRun",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

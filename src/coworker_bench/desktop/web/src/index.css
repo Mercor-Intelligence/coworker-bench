@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+    /* Body copy. On <body>, not <html>: the rem-based utilities keep their 16px basis,
+       so only text that sets no size of its own moves. */
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--scrollthumb); border-radius: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::selection { background: rgb(var(--c-accent) / 0.25); }
+  /* ONE accent: anything interactive is --c-accent. A link is not a `who`; --c-who is a
+     schema dimension, and a dimension marker must never read as something to click. */
+  a { @apply text-accent; }
+  a:hover { @apply underline; }
+  /* Designed focus: accent ring, offset off the canvas. Never the UA default, never removed. */
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px rgb(var(--c-bg)), 0 0 0 4px rgb(var(--c-accent) / 0.75);
+    border-radius: 6px;
+  }
+}
+
+@layer components {
+  .hairline { @apply border-line; }
+  .scrollbar-hidden {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .scrollbar-hidden::-webkit-scrollbar { display: none; }
+  .label-caps { @apply text-xs tracking-normal font-medium text-faint; }
+}
+
+/* Theme-/surface-aware pill tones. PLAIN CSS (not @layer) on purpose: class names are
+   built dynamically ('tone-' + tone) so Tailwind's scanner can't see them and would purge
+   them from a layer. Channel vars are already surface-calibrated, so no per-theme overrides. */
+.tone-ok     { color: rgb(var(--c-ok));   background: rgb(var(--c-ok) / .12);   border-color: rgb(var(--c-ok) / .35); }
+.tone-bad    { color: rgb(var(--c-bad));  background: rgb(var(--c-bad) / .12);  border-color: rgb(var(--c-bad) / .35); }
+.tone-warn   { color: rgb(var(--c-warn)); background: rgb(var(--c-warn) / .13); border-color: rgb(var(--c-warn) / .38); }
+.tone-teal   { color: rgb(var(--c-what)); background: rgb(var(--c-what) / .11); border-color: rgb(var(--c-what) / .33); }
+.tone-blue   { color: rgb(var(--c-who));  background: rgb(var(--c-who) / .11);  border-color: rgb(var(--c-who) / .33); }
+.tone-orange { color: rgb(var(--c-where)); background: rgb(var(--c-where) / .11); border-color: rgb(var(--c-where) / .33); }
+.tone-violet { color: rgb(var(--c-ci));   background: rgb(var(--c-ci) / .11);   border-color: rgb(var(--c-ci) / .33); }
+.tone-accent { color: rgb(var(--c-accent)); background: rgb(var(--c-accent) / .11); border-color: rgb(var(--c-accent) / .33); }
+.tone-gold   { color: rgb(var(--c-gold)); background: rgb(var(--c-gold) / .11); border-color: rgb(var(--c-gold) / .33); }
+.tone-ink    { color: rgb(var(--c-ink));  background: rgb(var(--c-ink) / .08);  border-color: rgb(var(--c-ink) / .30); }
+.tone-muted  { color: rgb(var(--c-dim));  background: rgb(var(--c-dim) / .10);  border-color: rgb(var(--c-line)); }
+
+/* Numeric scores share one continuous 0→1 ramp everywhere. The value remains visible, so colour
+   helps scanning without becoming the only carrier of meaning. */
+.score-tone {
+  color: var(--score-tone);
+  background: color-mix(in srgb, var(--score-tone) 12%, rgb(var(--c-panel)));
+  border-color: color-mix(in srgb, var(--score-tone) 45%, rgb(var(--c-line)));
+}
+
+/* Radix overlay/content enter-exit (CSS keyframes so they work without forceMount). */
+@keyframes apx-fade-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes apx-pop-in  { from { opacity: 0; transform: translateY(6px) scale(0.985) } to { opacity: 1; transform: none } }
+@keyframes apx-dialog-in { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+.apx-overlay[data-state='open']  { animation: apx-fade-in 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+.apx-pop[data-state='open']      { animation: apx-pop-in 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+.apx-dialog[data-state='open']   { animation: apx-dialog-in 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .apx-overlay[data-state='open'], .apx-pop[data-state='open'], .apx-dialog[data-state='open'] { animation: none; }
+}
