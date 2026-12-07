@@ -1,0 +1,521 @@
+{
+  "empty_call_errors": {
+    "calendar": {
+      "content": [
+        {
+          "text": "Error (invalid_input): request: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "calendar_schema": {
+      "content": [
+        {
+          "text": "Error (invalid_input): request: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    }
+  },
+  "env": {
+    "APP_APPS_DATA_ROOT": "/.apps_data",
+    "MCP_TRANSPORT": "stdio"
+  },
+  "initialize": {
+    "capabilities": {
+      "experimental": {},
+      "extensions": {
+        "io.modelcontextprotocol/ui": {}
+      },
+      "logging": {},
+      "prompts": {
+        "listChanged": true
+      },
+      "resources": {
+        "listChanged": true,
+        "subscribe": false
+      },
+      "tools": {
+        "listChanged": true
+      }
+    },
+    "instructions": "Calendar event management using iCalendar (.ics) in a sandboxed directory. Create, read, update, delete, and list events; supports recurrence, attendees, reminders, and time zones. Calendars are shared across the workspace like a company calendar system, except one limited to its members: 'calendar' is the team calendar and each person may have their own (filter list by calendar_id to check a coworker's schedule). No external calendar APIs. Use for scheduling and meeting management. Every call answers {ok, data, error}: data when it took effect, error (code, message, field) when it did not.",
+    "serverInfo": {
+      "name": "calendar-server",
+      "version": "3.4.11"
+    }
+  },
+  "server": "calendar_server",
+  "tool_order": [
+    "calendar",
+    "calendar_schema"
+  ],
+  "tools": [
+    {
+      "description": "Create, read, update, delete or list calendar events. Choose with action. New events\ngo on the shared team calendar.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "request": {
+            "additionalProperties": false,
+            "description": "What to do, and the event details it needs.",
+            "properties": {
+              "action": {
+                "description": "What to do: 'help', 'create', 'read', 'update', 'delete' or 'list'. 'help' lists the arguments each one needs.",
+                "enum": [
+                  "help",
+                  "create",
+                  "read",
+                  "update",
+                  "delete",
+                  "list"
+                ],
+                "type": "string"
+              },
+              "attendees": {
+                "description": "(Optional) The email addresses of the people invited (for example, ['john@example.com', 'jane@example.com']). On update, this list replaces the old one.",
+                "items": {
+                  "type": "string"
+                },
+                "nullable": true,
+                "type": "array"
+              },
+              "calendar_id": {
+                "description": "(Optional) For list: only list events from this calendar. You can see every calendar except one limited to people you are not among. 'calendar' is the shared team calendar, and a person may have their own (for example, 'jordan' for Jordan). Leave it unset to list events from all calendars.",
+                "nullable": true,
+                "type": "string"
+              },
+              "description": {
+                "description": "(Optional) Notes about the event, at most 8000 characters.",
+                "maxLength": 8000,
+                "nullable": true,
+                "type": "string"
+              },
+              "end_date": {
+                "description": "(Optional) The day after an all-day event's last day, as YYYY-MM-DD. For a one-day event on 2024-03-15, pass '2024-03-16'. Give end_date or end_datetime, not both. Create needs one of them.",
+                "nullable": true,
+                "type": "string"
+              },
+              "end_datetime": {
+                "description": "(Optional) When a timed event ends, as YYYY-MM-DDTHH:MM:SS with a UTC offset (for example, '2024-03-15T10:00:00-05:00'). A time with no offset is in `timezone` if given, else in the workplace's local time. Give end_date or end_datetime, not both. Create needs one of them.",
+                "nullable": true,
+                "type": "string"
+              },
+              "event_id": {
+                "description": "(Optional) The event's id, from list or create. Needed for read, update and delete.",
+                "nullable": true,
+                "type": "string"
+              },
+              "limit": {
+                "description": "(Optional) For list: how many events per page. Default: 50. From 1 to 100.",
+                "nullable": true,
+                "type": "integer"
+              },
+              "location": {
+                "description": "(Optional) Where the event is: a room or a meeting link, at most 500 characters (for example, 'Room 101').",
+                "maxLength": 500,
+                "nullable": true,
+                "type": "string"
+              },
+              "page": {
+                "description": "(Optional) For list: which page to return, counting from 0. Default: 0.",
+                "nullable": true,
+                "type": "integer"
+              },
+              "start_date": {
+                "description": "(Optional) The first day of an all-day event, as YYYY-MM-DD (for example, '2024-03-15'). Give start_date or start_datetime, not both. Create needs one of them.",
+                "nullable": true,
+                "type": "string"
+              },
+              "start_datetime": {
+                "description": "(Optional) When a timed event starts, as YYYY-MM-DDTHH:MM:SS with a UTC offset (for example, '2024-03-15T09:00:00-05:00'). A time with no offset is in `timezone` if given, else in the workplace's local time. Give start_date or start_datetime, not both. Create needs one of them.",
+                "nullable": true,
+                "type": "string"
+              },
+              "summary": {
+                "description": "(Optional) The event's title, at most 500 characters (for example, 'Team Meeting'). Needed for create.",
+                "maxLength": 500,
+                "nullable": true,
+                "type": "string"
+              },
+              "timezone": {
+                "description": "(Optional) The time zone for start_datetime and end_datetime, as a name such as 'America/New_York' or 'Europe/London'. A time with no UTC offset is read as a time in this zone. On update, a timezone given alone keeps the event's wall times and moves them into this zone.",
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "required": [
+              "action"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "calendar",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "description": "What the calendar tool did.",
+                "properties": {
+                  "action": {
+                    "description": "The action that was done (for example, 'create', 'read', 'list').",
+                    "title": "Action",
+                    "type": "string"
+                  },
+                  "changed": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "True when a create, update or delete changed the calendar. Null for help, read and list.",
+                    "title": "Changed"
+                  },
+                  "help": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "description": "Help response listing available actions.",
+                        "properties": {
+                          "actions": {
+                            "additionalProperties": {
+                              "additionalProperties": false,
+                              "description": "Information about an action.",
+                              "properties": {
+                                "description": {
+                                  "title": "Description",
+                                  "type": "string"
+                                },
+                                "optional_params": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "title": "Optional Params",
+                                  "type": "array"
+                                },
+                                "required_params": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "title": "Required Params",
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "description",
+                                "required_params",
+                                "optional_params"
+                              ],
+                              "title": "ActionInfo",
+                              "type": "object"
+                            },
+                            "title": "Actions",
+                            "type": "object"
+                          },
+                          "description": {
+                            "title": "Description",
+                            "type": "string"
+                          },
+                          "tool_name": {
+                            "title": "Tool Name",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "tool_name",
+                          "description",
+                          "actions"
+                        ],
+                        "title": "HelpResponse",
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "When action='help': the arguments each action takes."
+                  },
+                  "id": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "The id of the event a create, update or delete wrote. Null for help, read and list.",
+                    "title": "Id"
+                  },
+                  "list": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "description": "Result from listing events.",
+                        "properties": {
+                          "count": {
+                            "description": "Number of events returned in this page (0 to limit). Note: This is NOT the total count of all events in the calendar.",
+                            "title": "Count",
+                            "type": "integer"
+                          },
+                          "events": {
+                            "description": "Array of event objects with id, summary, start, end, calendar_id (whose calendar the event lives on) and recurrence (how it repeats, null for a one-off event; a repeating event is listed once, at its first start). Sorted by start time ascending.",
+                            "items": {
+                              "additionalProperties": true,
+                              "type": "object"
+                            },
+                            "title": "Events",
+                            "type": "array"
+                          },
+                          "has_more": {
+                            "description": "True if there may be additional events on subsequent pages. False when this is the last page or fewer than limit events were returned.",
+                            "title": "Has More",
+                            "type": "boolean"
+                          },
+                          "limit": {
+                            "description": "Page size that was used for this request.",
+                            "title": "Limit",
+                            "type": "integer"
+                          },
+                          "page": {
+                            "description": "Current page number (0-indexed) that was returned.",
+                            "title": "Page",
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "events",
+                          "count",
+                          "page",
+                          "limit",
+                          "has_more"
+                        ],
+                        "title": "EventListResult",
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "When action='list': events (array), count (number in this page), page, limit, and has_more."
+                  },
+                  "read": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "description": "Result from reading an event.",
+                        "properties": {
+                          "event": {
+                            "additionalProperties": true,
+                            "description": "Full event object with id, summary, description, start, end, location, attendees, colorId, reminders, recurrence, created, and updated fields.",
+                            "title": "Event",
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "event"
+                        ],
+                        "title": "EventDetailsResult",
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "When action='read': the event, with all its details (id, summary, description, start, end, location, attendees, etc.)."
+                  }
+                },
+                "required": [
+                  "action"
+                ],
+                "title": "CalendarOutput",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Get the JSON schema of the calendar tool's arguments or of its results.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "request": {
+            "additionalProperties": false,
+            "description": "Which part of the calendar tool to describe.",
+            "properties": {
+              "model": {
+                "description": "Which part to describe: 'input', 'output', 'EventDetailsResult' or 'EventListResult'.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "model"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "calendar_schema",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "description": "Output for schema introspection.",
+                "properties": {
+                  "json_schema": {
+                    "additionalProperties": true,
+                    "description": "JSON Schema object describing the model's structure, types, and constraints.",
+                    "title": "Json Schema",
+                    "type": "object"
+                  },
+                  "model": {
+                    "description": "The model name that was requested (echoed back).",
+                    "title": "Model",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "model",
+                  "json_schema"
+                ],
+                "title": "SchemaOutput",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

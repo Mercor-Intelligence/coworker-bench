@@ -1,0 +1,744 @@
+{
+  "empty_call_errors": {
+    "get_file_metadata": {
+      "content": [
+        {
+          "text": "Error (invalid_input): file_path: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "read_image_file": {
+      "content": [
+        {
+          "text": "Error (invalid_input): file_path: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "read_text_file": {
+      "content": [
+        {
+          "text": "Error (invalid_input): file_path: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "search_files": {
+      "content": [
+        {
+          "text": "Error (invalid_input): pattern: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    }
+  },
+  "env": {
+    "ACTOR_FS_TENANCY": "/.apps_data/.coordinator/fs_tenancy.json",
+    "APP_FS_ROOT": "/filesystem",
+    "MCP_TRANSPORT": "stdio"
+  },
+  "initialize": {
+    "capabilities": {
+      "experimental": {},
+      "extensions": {
+        "io.modelcontextprotocol/ui": {}
+      },
+      "logging": {},
+      "prompts": {
+        "listChanged": true
+      },
+      "resources": {
+        "listChanged": true,
+        "subscribe": false
+      },
+      "tools": {
+        "listChanged": true
+      }
+    },
+    "instructions": "Read-only access to a sandboxed directory. List and search files, read text or image files, get file or directory metadata, and get a directory tree. No create, modify, or delete. Use for browsing files, checking paths, and reading text or images.",
+    "serverInfo": {
+      "name": "filesystem-server",
+      "version": "3.4.11"
+    }
+  },
+  "server": "filesystem_server",
+  "tool_order": [
+    "list_files",
+    "read_image_file",
+    "read_text_file",
+    "search_files",
+    "get_file_metadata",
+    "get_directory_tree"
+  ],
+  "tools": [
+    {
+      "description": "Show a folder and everything inside it as a tree.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "include_files": {
+            "description": "(Optional) Show files as well as folders. Default: true. When false, only folders are shown.",
+            "type": "boolean"
+          },
+          "max_depth": {
+            "description": "(Optional) How many levels of folders to show. 1 shows only what is directly inside. Default: 3. From 1 to 10. A number outside that range is moved to the nearest end.",
+            "type": "integer"
+          },
+          "path": {
+            "description": "(Optional) The folder to show, starting with '/' (for example, '/documents'). Default: '/', the top of your files. The first line is the folder. Each entry below it starts with '├── ', or '└── ' for the last one in its folder. Folder names end with '/'. With show_size, files end with '(N bytes)'. A path that is missing, outside your files or not the right kind is refused. An empty folder shows '(empty)'.",
+            "type": "string"
+          },
+          "show_size": {
+            "description": "(Optional) Show each file's size in bytes, as 'name (N bytes)'. Default: false.",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "get_directory_tree",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "properties": {
+                  "text": {
+                    "title": "Text",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "title": "DirectoryTree",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Get facts about a file or folder: its type, size, MIME type, permissions and times. Use it to check that a path exists.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "file_path": {
+            "description": "The file or folder, starting with '/' (for example, '/documents/report.pdf'). '/' is the top of your files. Returns one line each for: path, type (file, directory or symlink), MIME type (files only), size, permissions, modified, accessed and changed times, inode, device and hard links. A path that is missing, outside your files or not the right kind is refused.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_path"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "get_file_metadata",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "properties": {
+                  "text": {
+                    "title": "Text",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "title": "FileDetails",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "List the files and folders directly inside a folder, with each file's type and size.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "description": "(Optional) The folder to list, starting with '/' (for example, '/documents'). Default: '/', the top of your files. Returns one line per entry: \"'name' (folder)\" for a folder, \"'name' (mime/type file) N bytes\" for a file. The MIME type comes from the file name, or 'unknown'. A path that is missing, outside your files or not the right kind is refused. An empty folder returns a line saying so.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "list_files",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "properties": {
+                  "entries": {
+                    "items": {
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "folder",
+                            "file"
+                          ],
+                          "title": "Kind",
+                          "type": "string"
+                        },
+                        "mime_type": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "title": "Mime Type"
+                        },
+                        "name": {
+                          "title": "Name",
+                          "type": "string"
+                        },
+                        "size": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "title": "Size"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "kind"
+                      ],
+                      "title": "FolderEntry",
+                      "type": "object"
+                    },
+                    "title": "Entries",
+                    "type": "array"
+                  },
+                  "path": {
+                    "title": "Path",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "entries"
+                ],
+                "title": "FolderListing",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Open an image file so you can look at it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "file_path": {
+            "description": "The image file, starting with '/' (for example, '/images/screenshot.png'). It must end in .png, .jpg, .jpeg, .gif or .webp, in any case. A missing file, another file type or a folder returns an error.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_path"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "read_image_file",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "description": "An image file. The image itself comes with the answer, as an image block.",
+                "properties": {
+                  "format": {
+                    "title": "Format",
+                    "type": "string"
+                  },
+                  "path": {
+                    "title": "Path",
+                    "type": "string"
+                  },
+                  "size": {
+                    "title": "Size",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "path",
+                  "format",
+                  "size"
+                ],
+                "title": "ImageFile",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Read a text file, up to 100,000 characters. Only text file types can be read, such as .txt, .json, .csv, .py, .md, .xml, .yaml, .html and .sh. Spreadsheets have their own tools; read other files, such as PDFs and Word files, with the code tool (Python there has pypdf and python-docx).",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "encoding": {
+            "description": "(Optional) The text encoding to read with. Default: 'utf-8'. Others include 'latin-1', 'ascii', 'utf-16' and 'cp1252'. A file that does not decode returns an error.",
+            "type": "string"
+          },
+          "file_path": {
+            "description": "The text file, starting with '/' (for example, '/config/settings.json'). These extensions can be read: txt, json, csv, py, md, xml, yaml, yml, js, ts, jsx, tsx, htm, html, css, scss, less, java, c, cpp, h, hpp, rs, go, rb, php, sh, bash, zsh, fish, ps1, bat, cmd, sql, graphql, gql, toml, ini, cfg, conf, env, properties, log, gitignore, dockerignore, editorconfig, rst, tex, bib, eml. So can files named Makefile, Dockerfile or Vagrantfile. Returns the file as text, up to 100,000 characters; a longer file is cut and says so. A missing file, another file type or text that does not decode returns an error.",
+            "type": "string"
+          },
+          "max_size": {
+            "description": "(Optional) Ignored. At most 100,000 characters are returned.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "file_path"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "read_text_file",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "properties": {
+                  "text": {
+                    "title": "Text",
+                    "type": "string"
+                  },
+                  "truncated": {
+                    "default": false,
+                    "title": "Truncated",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "title": "TextFile",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Find files whose names match a pattern, such as '*.csv'. The pattern uses * and ?, not regular expressions.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "max_results": {
+            "description": "(Optional) The most files to return. Default: 100. 0 means no limit. When the limit is reached, '(Results limited to N)' is added at the end.",
+            "type": "integer"
+          },
+          "path": {
+            "description": "(Optional) The folder to search in, starting with '/' (for example, '/documents'). Default: '/', the top of your files.",
+            "type": "string"
+          },
+          "pattern": {
+            "description": "The pattern a file name must match. It matches the name only, not the folders above it. '*' matches any characters, '?' matches one character, and '[abc]' matches one of the characters listed. '**' does not search folders; use recursive for that. Examples: '*.json', 'report_*.csv', 'data_?.txt'. Returns 'Found N file(s) matching ...' and then one path per line, or 'No files matching ...'. A path that is missing, outside your files or not the right kind is refused.",
+            "type": "string"
+          },
+          "recursive": {
+            "description": "(Optional) Search the folders inside it too. Default: true.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "pattern"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "search_files",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "properties": {
+                  "limited_to": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Limited To"
+                  },
+                  "matches": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "Matches",
+                    "type": "array"
+                  },
+                  "path": {
+                    "title": "Path",
+                    "type": "string"
+                  },
+                  "pattern": {
+                    "title": "Pattern",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "pattern",
+                  "path",
+                  "matches"
+                ],
+                "title": "FileSearch",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

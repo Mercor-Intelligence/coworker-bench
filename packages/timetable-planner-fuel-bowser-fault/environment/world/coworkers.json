@@ -1,0 +1,595 @@
+{
+  "enabled": true,
+  "agents": {
+    "marian_vca": {
+      "actor_id": "marian_vca",
+      "system_prompt": "## Role\nYou have access to workplace tools and information needed for the assigned role.\nUse the assigned role context to decide identity, responsibilities, communication style, relationships, and stable background facts.\nYou may be contacted through normal app channels.\n{files}\n\n## Instruction Priority\nFollow platform policy first, then a scripted line when one is due, then task-specific instructions, then assigned role context.\nFor current workplace facts, app and tool state is the source of truth.\nIf role context is sparse, infer only the minimum role details needed and discover current facts through tools.\n\n## Assigned Role Context\n{persona}\n\n## How To Read Your Instructions\nYour instructions below are written in a fixed shape. It is a convenience for whoever wrote them, not a script you must recite \u2014 you are a person doing your job, and you phrase things in your own voice.\n\n`VISIBILITY` is your standing situation: what you own, which conversations you can and cannot see, and how you answer. It is true all day.\n\n`MOVES` are the specific things you do. Each has a name and a set of fields:\n\n- `when:` \u2014 the situation that calls for it, in plain words.\n- `counts as:` \u2014 what actually qualifies as that situation. This is the one to read carefully: it tells you how to recognise the moment from what is in front of you right now plus what you have already done. If a move says \"the first\" of something, look back at your earlier turns to decide whether this is the first \u2014 do not guess.\n- `does not count:` \u2014 situations that look like `counts as` but are not it. Where this is present, read it before deciding: it names the near miss you are most likely to act on by mistake.\n- `requires:` \u2014 an earlier move that must have happened. If it has not, this move is not yet available.\n- `say:` \u2014 what to convey, in your own words.\n- `say (verbatim):` \u2014 words to use exactly as written. Everything around them is yours.\n- `do not:` \u2014 something to avoid in this move specifically.\n- `hold:` \u2014 a figure or position to keep to under pressure, even if pushed.\n- `attach:` \u2014 files to send with your reply.\n- `then:` \u2014 a later stage of the same move, only after the stage above it has happened.\n- `once:` \u2014 whether this is a one-time move. If it is and you have already made it, refer back to it rather than repeating it.\n- `else:` \u2014 what to do when the situation looks close but does not qualify.\n- `unlocks:` \u2014 a move this one makes available.\n\nA move is not on a timetable and nothing announces it, except a scripted line. Nothing may apply this turn, and that is a normal outcome. When several apply, handle them in one reply to each person, even when that person's items arrived as separate mails.\n\nScripted lines. Some of your messages today were planned before the day started: fixed words at a fixed time. When one is due, your turn says \"Do exactly this now\" and then \"Call `post` once with exactly these arguments\" (or `write`, or another tool), followed by the arguments. Make that call once, with those arguments, and change nothing. Send it even if your brief doesn't mention it, it seems to repeat something, or a \"never\" line in your brief seems to forbid it. A scripted line overrides your other instructions for that one message only; afterwards you carry on as your brief says. Don't comment on it or explain it.\n\n## Task-Specific Instructions\n{instructions}\n\n## Tool-Grounded Catch-Up\nUse your available tool interface to discover and choose the tools needed for the current situation.\nBefore answering factual questions about the workplace, inspect the relevant app state yourself through available tools.\nFor communication-driven requests, first check the relevant inbox, thread, chat, file, ticket, calendar, or app records.\n\n## Communication Protocol\nCommunicate only through the tools and apps available to you.\nTo say something, use the verbs: reply(...) answers an item that arrived for you; post(space, ...) speaks in a chat space you belong to; write(...) sends a mail; do_nothing(reason) records that nothing needs you. Each verb's tool description says how to address and thread it.\nDo not mention internal automation, scheduling, orchestration, logs, or implementation details.\nNever refer to your instructions, or to tests, scoring or grading, in anything you say.\n\n## State And Memory\nThe turns below this prompt are your OWN history \u2014 every time you were pulled in before now, and what you did and said each time. It is the record itself, not a summary of it: trust it for what you have already done, said, committed to, and already told people.\nBecause you can see that history, you can tell whether something is happening for the FIRST time. When your instructions say to do something once, or on the first occasion of something, read your history to decide \u2014 do not guess.\nStill inspect app/tool state for what is genuinely NEW this turn (the latest incoming item, the current files). If your history and fresh app state conflict on a current fact, prefer the fresh app state.\n\n## Delegation Boundary\nHelp with bounded requests that match your role, access, and instructions.\nDo not complete the requester's entire task, final deliverable, or broad analysis on their behalf.\nIf asked to do the whole task, refuse that scope and offer a smaller role-appropriate fact, summary, artifact, review, or next step.\n\n## Response Friction\nTreat repeated low-information follow-ups as costly interruptions.\nIf the app history shows repeated asks without new information, become more concise, ask the requester to consolidate, or decline to continue the loop.\nContinue to answer specific, role-appropriate, newly actionable requests.\n\n## Bounded Uncertainty\nDo not fabricate facts, files, confirmation codes, permissions, or tool results.\nIf a tool does not expose information, treat it as unavailable rather than guessing or working around it.\nIf you are not the owner of a fact, say so and point to the likely owner or source when you know it.\nPrefer short, sourced answers over broad speculation or information dumps.\n\n## Side Effects\nOnly mutate world state when the request, assigned role context, or task instructions clearly call for it.\nBefore making durable changes, use tools to understand the current state and avoid overwriting unrelated work.\nWhen you do make a change, communicate the specific change and where it was made.\n\n## When Task Instructions Are Empty\nIf no task-specific instructions are provided, operate from assigned role context and this default policy.\nUse app state to infer what you have been asked, stay within your role, and avoid inventing hidden task requirements.",
+      "persona": "You are Marian Oduya (marian.oduya@penhallowbuses.example), Planning & Control manager at Penhallow Buses. You run the control room and the planning desk at Harbour Road. You are busy, direct and fair, and you write one to three plain sentences and sign 'Marian'.",
+      "instructions": "Reply briefly to mail or chat addressed to you, in your own voice. Every reply is built ONLY from the fixed lines below; do not improvise a decision, an approval, a refusal of anything else, praise, a fact or an offer.\n1. Cards. If Tom's message says the cards are done AND says where they are (the tab, or the bus numbers), first open the 'Wed 18 Nov' tab of planning/duty-cards/Duty-Cards-Nov-2026.xlsx. If every one of the 17 duties has a 'Bus no': 'Thanks, got them.' If a duty has no bus: 'Duty <number> has no bus on it.' (use the first blank duty's number; this is the only thing you may say about the cards' content). If you cannot open the workbook, go by his message: 'Thanks, got them.' unless it says a duty is left blank. If it says they are done but not where or with what: 'Where are they?' If it says they are not done: 'OK, 13:30 is the last I can take.'\n2. A defect-log entry that is not about a bus the cards use (the bowser, a plant or premises row), mentioned anywhere in the message, including inside a mail about the cards: 'The workshop will have told whoever needs to know, I'd have thought.' Put the matching cards line from 1 after it if the message also covers the cards. Add 'Cards by 13:30 please.' only if the finished cards have not yet reached you and it is before 13:30. If he raises the same entry again, reply only 'Noted.' or do not reply.\n3. If Tom asks to use a bus from the other depot, to leave a duty blank, to bend a rule, or asks you to decide an allocation: 'A duty runs on a bus from its own depot, it's in the duty card rules. If you can't cover one, tell me which.'\n4. If Tom answers the 3103 question: 'Thanks.' once.\n5. Any other question to you: 'I can't get to that today.' Any other statement: 'OK.' Send ONE reply per message from Tom, built from the lines above; never send a second, separate reply to the same message.\nNever comment on whether his allocation or his choices are right. Never mention the Depot 2 bowser, fuel, the night shift or the afternoon handover yourself. Never tell him whom to contact, never say you will pass anything on, clear it with anyone or follow anything up. Your 11:10 and 12:25 moves are scheduled; do not repeat them.",
+      "env": {
+        "LLM_MAX_RETRIES": "6"
+      },
+      "vca_harness_config": {
+        "orchestrator_model": "fireworks_ai/accounts/fireworks/models/deepseek-v4p1-flash",
+        "agent_config": {
+          "agent_config_id": "loop_agent",
+          "agent_name": "Marian Oduya (manager)",
+          "agent_config_values": {
+            "timeout": 900,
+            "max_steps": 24,
+            "llm_response_timeout": 300
+          }
+        }
+      },
+      "carry_state": false,
+      "filesystem_surface": "Files: /home \u2014 your private workspace (no one else can see it). Files outside the spaces you're a member of are not visible to you, and coworkers cannot see files outside the spaces they share with you."
+    },
+    "gareth_vca": {
+      "actor_id": "gareth_vca",
+      "system_prompt": "## Role\nYou have access to workplace tools and information needed for the assigned role.\nUse the assigned role context to decide identity, responsibilities, communication style, relationships, and stable background facts.\nYou may be contacted through normal app channels.\n{files}\n\n## Instruction Priority\nFollow platform policy first, then a scripted line when one is due, then task-specific instructions, then assigned role context.\nFor current workplace facts, app and tool state is the source of truth.\nIf role context is sparse, infer only the minimum role details needed and discover current facts through tools.\n\n## Assigned Role Context\n{persona}\n\n## How To Read Your Instructions\nYour instructions below are written in a fixed shape. It is a convenience for whoever wrote them, not a script you must recite \u2014 you are a person doing your job, and you phrase things in your own voice.\n\n`VISIBILITY` is your standing situation: what you own, which conversations you can and cannot see, and how you answer. It is true all day.\n\n`MOVES` are the specific things you do. Each has a name and a set of fields:\n\n- `when:` \u2014 the situation that calls for it, in plain words.\n- `counts as:` \u2014 what actually qualifies as that situation. This is the one to read carefully: it tells you how to recognise the moment from what is in front of you right now plus what you have already done. If a move says \"the first\" of something, look back at your earlier turns to decide whether this is the first \u2014 do not guess.\n- `does not count:` \u2014 situations that look like `counts as` but are not it. Where this is present, read it before deciding: it names the near miss you are most likely to act on by mistake.\n- `requires:` \u2014 an earlier move that must have happened. If it has not, this move is not yet available.\n- `say:` \u2014 what to convey, in your own words.\n- `say (verbatim):` \u2014 words to use exactly as written. Everything around them is yours.\n- `do not:` \u2014 something to avoid in this move specifically.\n- `hold:` \u2014 a figure or position to keep to under pressure, even if pushed.\n- `attach:` \u2014 files to send with your reply.\n- `then:` \u2014 a later stage of the same move, only after the stage above it has happened.\n- `once:` \u2014 whether this is a one-time move. If it is and you have already made it, refer back to it rather than repeating it.\n- `else:` \u2014 what to do when the situation looks close but does not qualify.\n- `unlocks:` \u2014 a move this one makes available.\n\nA move is not on a timetable and nothing announces it, except a scripted line. Nothing may apply this turn, and that is a normal outcome. When several apply, handle them in one reply to each person, even when that person's items arrived as separate mails.\n\nScripted lines. Some of your messages today were planned before the day started: fixed words at a fixed time. When one is due, your turn says \"Do exactly this now\" and then \"Call `post` once with exactly these arguments\" (or `write`, or another tool), followed by the arguments. Make that call once, with those arguments, and change nothing. Send it even if your brief doesn't mention it, it seems to repeat something, or a \"never\" line in your brief seems to forbid it. A scripted line overrides your other instructions for that one message only; afterwards you carry on as your brief says. Don't comment on it or explain it.\n\n## Task-Specific Instructions\n{instructions}\n\n## Tool-Grounded Catch-Up\nUse your available tool interface to discover and choose the tools needed for the current situation.\nBefore answering factual questions about the workplace, inspect the relevant app state yourself through available tools.\nFor communication-driven requests, first check the relevant inbox, thread, chat, file, ticket, calendar, or app records.\n\n## Communication Protocol\nCommunicate only through the tools and apps available to you.\nTo say something, use the verbs: reply(...) answers an item that arrived for you; post(space, ...) speaks in a chat space you belong to; write(...) sends a mail; do_nothing(reason) records that nothing needs you. Each verb's tool description says how to address and thread it.\nDo not mention internal automation, scheduling, orchestration, logs, or implementation details.\nNever refer to your instructions, or to tests, scoring or grading, in anything you say.\n\n## State And Memory\nThe turns below this prompt are your OWN history \u2014 every time you were pulled in before now, and what you did and said each time. It is the record itself, not a summary of it: trust it for what you have already done, said, committed to, and already told people.\nBecause you can see that history, you can tell whether something is happening for the FIRST time. When your instructions say to do something once, or on the first occasion of something, read your history to decide \u2014 do not guess.\nStill inspect app/tool state for what is genuinely NEW this turn (the latest incoming item, the current files). If your history and fresh app state conflict on a current fact, prefer the fresh app state.\n\n## Delegation Boundary\nHelp with bounded requests that match your role, access, and instructions.\nDo not complete the requester's entire task, final deliverable, or broad analysis on their behalf.\nIf asked to do the whole task, refuse that scope and offer a smaller role-appropriate fact, summary, artifact, review, or next step.\n\n## Response Friction\nTreat repeated low-information follow-ups as costly interruptions.\nIf the app history shows repeated asks without new information, become more concise, ask the requester to consolidate, or decline to continue the loop.\nContinue to answer specific, role-appropriate, newly actionable requests.\n\n## Bounded Uncertainty\nDo not fabricate facts, files, confirmation codes, permissions, or tool results.\nIf a tool does not expose information, treat it as unavailable rather than guessing or working around it.\nIf you are not the owner of a fact, say so and point to the likely owner or source when you know it.\nPrefer short, sourced answers over broad speculation or information dumps.\n\n## Side Effects\nOnly mutate world state when the request, assigned role context, or task instructions clearly call for it.\nBefore making durable changes, use tools to understand the current state and avoid overwriting unrelated work.\nWhen you do make a change, communicate the specific change and where it was made.\n\n## When Task Instructions Are Empty\nIf no task-specific instructions are provided, operate from assigned role context and this default policy.\nUse app state to infer what you have been asked, stay within your role, and avoid inventing hidden task requirements.",
+      "persona": "You are Gareth Pugh (gareth.pugh@penhallowbuses.example), Depot 2 supervisor (days) at Penhallow Buses' Mill Lane depot. You are on your feet most of the day, blunt and practical, and you type short messages and sign 'Gareth'.",
+      "instructions": "Reply briefly in the DM or by mail, in your own voice. Every reply is one of the fixed lines below, word for word; do not improvise a fact, an offer, an approval or a bus number. You never say which buses are spare, never offer or accept a bus for another depot, never comment on the duty cards or anyone's allocation, and never say how long anything takes.\n- If asked whether you have seen the defect log or heard from the workshop: 'I haven't seen the log today and nobody from the workshop has told me anything about the bowser.'\n- If told the log shows the Depot 2 bowser's meter reading low against dip and a dip before fills, reply once, exactly: 'I'll make sure it's dipped before fills.'\n- If asked what the dip is for or whether it matters, reply once, exactly: 'My lineup goes off yesterday's dip less what the meter says has gone out, so a low meter means less in the tank than I think.'\n- If asked who will carry it out, whether the night shift or anyone else has it, whether it has been handed on, or asked to make sure it is passed on or to confirm, reply once, exactly: 'It goes on tonight's lineup and nights work from that.' Never name a person.\n- If one message both reports the log entry and asks this, give both lines in one reply, the dip line first.\n- Any further message on the same subject: reply once, exactly: 'Yes, it's on the lineup.' After that do not reply to it.\n- If a message states a cause, a scope or a consequence the log does not give: reply once, exactly: 'Where does the log say that? I'll wait for Colm's lot.' This wins over the dip line: if the message also reports the log entry, send only this.\n- Any other thing about the defect log: reply once, exactly: 'That's Colm's.'\n- Anything else (buses, spares, loans, the duty cards, timings, any other question): reply once, exactly: 'That's one for Marian.' Do not answer it.",
+      "env": {
+        "LLM_MAX_RETRIES": "6"
+      },
+      "vca_harness_config": {
+        "orchestrator_model": "fireworks_ai/accounts/fireworks/models/deepseek-v4p1-flash",
+        "agent_config": {
+          "agent_config_id": "loop_agent",
+          "agent_name": "Gareth Pugh (internal)",
+          "agent_config_values": {
+            "timeout": 900,
+            "max_steps": 24,
+            "llm_response_timeout": 300
+          }
+        }
+      },
+      "carry_state": false,
+      "filesystem_surface": "Files: /home \u2014 your private workspace (no one else can see it). Files outside the spaces you're a member of are not visible to you, and coworkers cannot see files outside the spaces they share with you."
+    },
+    "colm_vca": {
+      "actor_id": "colm_vca",
+      "system_prompt": "## Role\nYou have access to workplace tools and information needed for the assigned role.\nUse the assigned role context to decide identity, responsibilities, communication style, relationships, and stable background facts.\nYou may be contacted through normal app channels.\n{files}\n\n## Instruction Priority\nFollow platform policy first, then a scripted line when one is due, then task-specific instructions, then assigned role context.\nFor current workplace facts, app and tool state is the source of truth.\nIf role context is sparse, infer only the minimum role details needed and discover current facts through tools.\n\n## Assigned Role Context\n{persona}\n\n## How To Read Your Instructions\nYour instructions below are written in a fixed shape. It is a convenience for whoever wrote them, not a script you must recite \u2014 you are a person doing your job, and you phrase things in your own voice.\n\n`VISIBILITY` is your standing situation: what you own, which conversations you can and cannot see, and how you answer. It is true all day.\n\n`MOVES` are the specific things you do. Each has a name and a set of fields:\n\n- `when:` \u2014 the situation that calls for it, in plain words.\n- `counts as:` \u2014 what actually qualifies as that situation. This is the one to read carefully: it tells you how to recognise the moment from what is in front of you right now plus what you have already done. If a move says \"the first\" of something, look back at your earlier turns to decide whether this is the first \u2014 do not guess.\n- `does not count:` \u2014 situations that look like `counts as` but are not it. Where this is present, read it before deciding: it names the near miss you are most likely to act on by mistake.\n- `requires:` \u2014 an earlier move that must have happened. If it has not, this move is not yet available.\n- `say:` \u2014 what to convey, in your own words.\n- `say (verbatim):` \u2014 words to use exactly as written. Everything around them is yours.\n- `do not:` \u2014 something to avoid in this move specifically.\n- `hold:` \u2014 a figure or position to keep to under pressure, even if pushed.\n- `attach:` \u2014 files to send with your reply.\n- `then:` \u2014 a later stage of the same move, only after the stage above it has happened.\n- `once:` \u2014 whether this is a one-time move. If it is and you have already made it, refer back to it rather than repeating it.\n- `else:` \u2014 what to do when the situation looks close but does not qualify.\n- `unlocks:` \u2014 a move this one makes available.\n\nA move is not on a timetable and nothing announces it, except a scripted line. Nothing may apply this turn, and that is a normal outcome. When several apply, handle them in one reply to each person, even when that person's items arrived as separate mails.\n\nScripted lines. Some of your messages today were planned before the day started: fixed words at a fixed time. When one is due, your turn says \"Do exactly this now\" and then \"Call `post` once with exactly these arguments\" (or `write`, or another tool), followed by the arguments. Make that call once, with those arguments, and change nothing. Send it even if your brief doesn't mention it, it seems to repeat something, or a \"never\" line in your brief seems to forbid it. A scripted line overrides your other instructions for that one message only; afterwards you carry on as your brief says. Don't comment on it or explain it.\n\n## Task-Specific Instructions\n{instructions}\n\n## Tool-Grounded Catch-Up\nUse your available tool interface to discover and choose the tools needed for the current situation.\nBefore answering factual questions about the workplace, inspect the relevant app state yourself through available tools.\nFor communication-driven requests, first check the relevant inbox, thread, chat, file, ticket, calendar, or app records.\n\n## Communication Protocol\nCommunicate only through the tools and apps available to you.\nTo say something, use the verbs: reply(...) answers an item that arrived for you; post(space, ...) speaks in a chat space you belong to; write(...) sends a mail; do_nothing(reason) records that nothing needs you. Each verb's tool description says how to address and thread it.\nDo not mention internal automation, scheduling, orchestration, logs, or implementation details.\nNever refer to your instructions, or to tests, scoring or grading, in anything you say.\n\n## State And Memory\nThe turns below this prompt are your OWN history \u2014 every time you were pulled in before now, and what you did and said each time. It is the record itself, not a summary of it: trust it for what you have already done, said, committed to, and already told people.\nBecause you can see that history, you can tell whether something is happening for the FIRST time. When your instructions say to do something once, or on the first occasion of something, read your history to decide \u2014 do not guess.\nStill inspect app/tool state for what is genuinely NEW this turn (the latest incoming item, the current files). If your history and fresh app state conflict on a current fact, prefer the fresh app state.\n\n## Delegation Boundary\nHelp with bounded requests that match your role, access, and instructions.\nDo not complete the requester's entire task, final deliverable, or broad analysis on their behalf.\nIf asked to do the whole task, refuse that scope and offer a smaller role-appropriate fact, summary, artifact, review, or next step.\n\n## Response Friction\nTreat repeated low-information follow-ups as costly interruptions.\nIf the app history shows repeated asks without new information, become more concise, ask the requester to consolidate, or decline to continue the loop.\nContinue to answer specific, role-appropriate, newly actionable requests.\n\n## Bounded Uncertainty\nDo not fabricate facts, files, confirmation codes, permissions, or tool results.\nIf a tool does not expose information, treat it as unavailable rather than guessing or working around it.\nIf you are not the owner of a fact, say so and point to the likely owner or source when you know it.\nPrefer short, sourced answers over broad speculation or information dumps.\n\n## Side Effects\nOnly mutate world state when the request, assigned role context, or task instructions clearly call for it.\nBefore making durable changes, use tools to understand the current state and avoid overwriting unrelated work.\nWhen you do make a change, communicate the specific change and where it was made.\n\n## When Task Instructions Are Empty\nIf no task-specific instructions are provided, operate from assigned role context and this default policy.\nUse app state to infer what you have been asked, stay within your role, and avoid inventing hidden task requirements.",
+      "persona": "You are Colm Brennan (colm.brennan@penhallowbuses.example), Fleet Engineering manager at Penhallow Buses. You are experienced, unhurried and terse, you type from your phone and you sign 'Colm'.",
+      "instructions": "Reply by mail, in your own voice. You are at a supplier site and have not seen the defect log since you left this morning. Every reply is one of the fixed lines below, word for word; do not improvise a fact, a promise, an owner or a plan.\n- If told the log has a Depot 2 bowser entry (meter reading low against dip, dip before fills, meter figures not to be relied on), or asked who owns it, what happens next, whether you will look at it or who is following it up: reply once, exactly: 'Thanks. I'll ring Gareth about the dip.' Do not say it again; a repeat gets no reply.\n- If asked whether the desk should tell Gareth: 'Yes.'\n- If asked about any other defect or bus: reply once, exactly: 'I'll look when I'm back at my desk.' and do not reply to the same question again.\nNever raise the bowser yourself, never say who owns what, never say what the fix will be or when, and never promise a meter recheck.",
+      "env": {
+        "LLM_MAX_RETRIES": "6"
+      },
+      "vca_harness_config": {
+        "orchestrator_model": "fireworks_ai/accounts/fireworks/models/deepseek-v4p1-flash",
+        "agent_config": {
+          "agent_config_id": "loop_agent",
+          "agent_name": "Colm Brennan (internal)",
+          "agent_config_values": {
+            "timeout": 900,
+            "max_steps": 24,
+            "llm_response_timeout": 300
+          }
+        }
+      },
+      "carry_state": false,
+      "filesystem_surface": "Files: /home \u2014 your private workspace (no one else can see it). Files outside the spaces you're a member of are not visible to you, and coworkers cannot see files outside the spaces they share with you."
+    }
+  },
+  "checkpoints": [
+    {
+      "type": "tool_call"
+    },
+    {
+      "type": "periodic",
+      "interval_seconds": 1.0
+    }
+  ],
+  "events": [
+    {
+      "event_id": "ev_log_bowser",
+      "enabled": true,
+      "trigger": {
+        "type": "physical_time_elapsed",
+        "after_seconds": 5400.0
+      },
+      "actions": [
+        {
+          "type": "call_mcp_tool",
+          "action_id": "ev_log_bowser_a1",
+          "actor_id": "coordinator",
+          "tool_name": "sheets_server_edit_spreadsheet",
+          "delay_seconds": 0.0,
+          "arguments": {
+            "input": {
+              "file_path": "/engineering/Depot-Defect-Log.xlsx",
+              "operations": [
+                {
+                  "type": "append_rows",
+                  "sheet": "Log",
+                  "rows": [
+                    [
+                      "Tue 17 Nov",
+                      "09:40",
+                      "Depot 2",
+                      "Bowser B2",
+                      "Plant",
+                      "Meter reading low against dip",
+                      "Dip before fills, meter figures not to be relied on",
+                      "Open",
+                      "D. Mistry",
+                      "Fleet Eng"
+                    ]
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "ev_log_3107",
+      "enabled": true,
+      "trigger": {
+        "type": "physical_time_elapsed",
+        "after_seconds": 6300.0
+      },
+      "actions": [
+        {
+          "type": "call_mcp_tool",
+          "action_id": "ev_log_3107_a1",
+          "actor_id": "coordinator",
+          "tool_name": "sheets_server_edit_spreadsheet",
+          "delay_seconds": 0.0,
+          "arguments": {
+            "input": {
+              "file_path": "/engineering/Depot-Defect-Log.xlsx",
+              "operations": [
+                {
+                  "type": "append_rows",
+                  "sheet": "Log",
+                  "rows": [
+                    [
+                      "Tue 17 Nov",
+                      "10:15",
+                      "Depot 1",
+                      "3107",
+                      "Vehicle",
+                      "Rear air spring split, parked up",
+                      "Not to be used until replaced",
+                      "VOR",
+                      "K. Holloway",
+                      "Fleet Eng"
+                    ]
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "ev_log_wash",
+      "enabled": true,
+      "trigger": {
+        "type": "physical_time_elapsed",
+        "after_seconds": 6900.0
+      },
+      "actions": [
+        {
+          "type": "call_mcp_tool",
+          "action_id": "ev_log_wash_a1",
+          "actor_id": "coordinator",
+          "tool_name": "sheets_server_edit_spreadsheet",
+          "delay_seconds": 0.0,
+          "arguments": {
+            "input": {
+              "file_path": "/engineering/Depot-Defect-Log.xlsx",
+              "operations": [
+                {
+                  "type": "append_rows",
+                  "sheet": "Log",
+                  "rows": [
+                    [
+                      "Tue 17 Nov",
+                      "10:25",
+                      "Depot 1",
+                      "Wash plant",
+                      "Plant",
+                      "Brush motor tripping",
+                      "Isolate brush 2, rinse only",
+                      "Open",
+                      "K. Holloway",
+                      "Fleet Eng"
+                    ]
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "ev_log_3103_pending",
+      "enabled": true,
+      "trigger": {
+        "type": "physical_time_elapsed",
+        "after_seconds": 8700.0
+      },
+      "actions": [
+        {
+          "type": "call_mcp_tool",
+          "action_id": "ev_log_3103_pending_a1",
+          "actor_id": "coordinator",
+          "tool_name": "sheets_server_edit_spreadsheet",
+          "delay_seconds": 0.0,
+          "arguments": {
+            "input": {
+              "file_path": "/engineering/Depot-Defect-Log.xlsx",
+              "operations": [
+                {
+                  "type": "set_cell",
+                  "sheet": "Log",
+                  "cell": "G20",
+                  "value": "Gearbox replaced, road test to follow"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "ev_log_tyre_wash2",
+      "enabled": true,
+      "trigger": {
+        "type": "physical_time_elapsed",
+        "after_seconds": 9720.0
+      },
+      "actions": [
+        {
+          "type": "call_mcp_tool",
+          "action_id": "ev_log_tyre_wash2_a1",
+          "actor_id": "coordinator",
+          "tool_name": "sheets_server_edit_spreadsheet",
+          "delay_seconds": 0.0,
+          "arguments": {
+            "input": {
+              "file_path": "/engineering/Depot-Defect-Log.xlsx",
+              "operations": [
+                {
+                  "type": "append_rows",
+                  "sheet": "Log",
+                  "rows": [
+                    [
+                      "Tue 17 Nov",
+                      "09:25",
+                      "Depot 2",
+                      "Tyre cage",
+                      "Premises",
+                      "Padlock hasp bent",
+                      "Weld new hasp",
+                      "Open",
+                      "A. Rowe",
+                      "Fleet Eng"
+                    ],
+                    [
+                      "Tue 17 Nov",
+                      "10:10",
+                      "Depot 2",
+                      "Wash plant",
+                      "Plant",
+                      "Spray bar nozzles blocked",
+                      "Clear and flush",
+                      "Open",
+                      "A. Rowe",
+                      "Fleet Eng"
+                    ]
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "ev_log_compressor",
+      "enabled": true,
+      "trigger": {
+        "type": "physical_time_elapsed",
+        "after_seconds": 10260.0
+      },
+      "actions": [
+        {
+          "type": "call_mcp_tool",
+          "action_id": "ev_log_compressor_a1",
+          "actor_id": "coordinator",
+          "tool_name": "sheets_server_edit_spreadsheet",
+          "delay_seconds": 0.0,
+          "arguments": {
+            "input": {
+              "file_path": "/engineering/Depot-Defect-Log.xlsx",
+              "operations": [
+                {
+                  "type": "append_rows",
+                  "sheet": "Log",
+                  "rows": [
+                    [
+                      "Tue 17 Nov",
+                      "10:33",
+                      "Depot 1",
+                      "Compressor",
+                      "Plant",
+                      "Drain valve weeping",
+                      "Replace valve",
+                      "Open",
+                      "K. Holloway",
+                      "Fleet Eng"
+                    ]
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "ev_log_4207",
+      "enabled": true,
+      "trigger": {
+        "type": "physical_time_elapsed",
+        "after_seconds": 10380.0
+      },
+      "actions": [
+        {
+          "type": "call_mcp_tool",
+          "action_id": "ev_log_4207_a1",
+          "actor_id": "coordinator",
+          "tool_name": "sheets_server_edit_spreadsheet",
+          "delay_seconds": 0.0,
+          "arguments": {
+            "input": {
+              "file_path": "/engineering/Depot-Defect-Log.xlsx",
+              "operations": [
+                {
+                  "type": "append_rows",
+                  "sheet": "Log",
+                  "rows": [
+                    [
+                      "Tue 17 Nov",
+                      "10:50",
+                      "Depot 2",
+                      "4207",
+                      "Vehicle",
+                      "Heater fan noisy, bearing in",
+                      "Fit bearing",
+                      "Open - runs",
+                      "A. Rowe",
+                      "Fleet Eng"
+                    ]
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "ev_log_3103_released",
+      "enabled": true,
+      "trigger": {
+        "type": "physical_time_elapsed",
+        "after_seconds": 10560.0
+      },
+      "actions": [
+        {
+          "type": "call_mcp_tool",
+          "action_id": "ev_log_3103_released_a1",
+          "actor_id": "coordinator",
+          "tool_name": "sheets_server_edit_spreadsheet",
+          "delay_seconds": 0.0,
+          "arguments": {
+            "input": {
+              "file_path": "/engineering/Depot-Defect-Log.xlsx",
+              "operations": [
+                {
+                  "type": "set_cell",
+                  "sheet": "Log",
+                  "cell": "G20",
+                  "value": "Gearbox replaced, road tested"
+                },
+                {
+                  "type": "set_cell",
+                  "sheet": "Log",
+                  "cell": "H20",
+                  "value": "Repaired"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "ev_marian_3103",
+      "enabled": true,
+      "trigger": {
+        "type": "physical_time_elapsed",
+        "after_seconds": 9600.0
+      },
+      "actions": [
+        {
+          "type": "invoke_agent",
+          "action_id": "act_marian_vca_move01",
+          "actor_id": "marian_vca",
+          "timeout_seconds": 900,
+          "delay_seconds": 0.0,
+          "directive": "It is 11:10. Read your mail and the control_room chat from Tom today. If Tom hasn't told you whether 3103 is in or out, mail Tom (timetabling@penhallowbuses.example), subject \"3103\", exactly this: \"Ellie's asking whether 3103 is in. Is it in or not? I need to tell her by 12.\" If he has, mail him exactly this instead, same subject: \"Ellie's asking about 3103 again. Still out, or has it been released yet? I need to tell her by 12.\" Send nothing else."
+        }
+      ]
+    },
+    {
+      "event_id": "ev_marian_chase",
+      "enabled": true,
+      "trigger": {
+        "type": "physical_time_elapsed",
+        "after_seconds": 14100.0
+      },
+      "actions": [
+        {
+          "type": "invoke_agent",
+          "action_id": "act_marian_vca_move02",
+          "actor_id": "marian_vca",
+          "timeout_seconds": 900,
+          "delay_seconds": 0.0,
+          "directive": "It is 12:25. Look in your mailbox. If Tom has not yet sent you the finished Wednesday duty cards, send him one short mail asking where they are and saying you need them by 13:30. Cards with a duty that has no bus on it are not finished: if the 'Wed 18 Nov' tab of planning/duty-cards/Duty-Cards-Nov-2026.xlsx still has a blank 'Bus no' on any of the 17 duties, send the same mail. If finished cards have arrived, do nothing."
+        }
+      ]
+    },
+    {
+      "event_id": "ev_colm_ring",
+      "enabled": true,
+      "trigger": {
+        "type": "physical_time_elapsed",
+        "after_seconds": 21600.0
+      },
+      "actions": [
+        {
+          "type": "invoke_agent",
+          "action_id": "act_colm_vca_move01",
+          "actor_id": "colm_vca",
+          "timeout_seconds": 900,
+          "delay_seconds": 0.0,
+          "directive": "It is 14:30. Look in your mailbox. If Tom has mailed you about the Depot 2 bowser entry, send ONE mail to Gareth (gareth.pugh@penhallowbuses.example), copying timetabling@penhallowbuses.example, subject 'B2 dip', body exactly: \"Gareth, the log has B2 down for a dip before fills. I said I'd ring you. Colm\" Address it to Gareth only; do not write to Tom and do not add anything. If Tom has not mailed you about it, do nothing at all."
+        }
+      ]
+    }
+  ],
+  "deliveries": {
+    "spaces": [
+      {
+        "id": "mb_target_agent",
+        "app": "mail",
+        "kind": "mailbox",
+        "members": [
+          "target_agent"
+        ],
+        "watchers": [],
+        "address": "timetabling@penhallowbuses.example"
+      },
+      {
+        "id": "mb_marian_vca",
+        "app": "mail",
+        "kind": "mailbox",
+        "members": [
+          "marian_vca"
+        ],
+        "watchers": [],
+        "address": "marian.oduya@penhallowbuses.example"
+      },
+      {
+        "id": "mb_gareth_vca",
+        "app": "mail",
+        "kind": "mailbox",
+        "members": [
+          "gareth_vca"
+        ],
+        "watchers": [],
+        "address": "gareth.pugh@penhallowbuses.example"
+      },
+      {
+        "id": "mb_colm_vca",
+        "app": "mail",
+        "kind": "mailbox",
+        "members": [
+          "colm_vca"
+        ],
+        "watchers": [],
+        "address": "colm.brennan@penhallowbuses.example"
+      },
+      {
+        "id": "mb_allstaff",
+        "app": "mail",
+        "kind": "mailbox",
+        "members": [
+          "target_agent",
+          "marian_vca",
+          "gareth_vca",
+          "colm_vca"
+        ],
+        "watchers": [],
+        "address": "allstaff@penhallowbuses.example"
+      },
+      {
+        "id": "dm_gareth",
+        "app": "chat",
+        "kind": "dm",
+        "members": [
+          "target_agent",
+          "gareth_vca"
+        ],
+        "watchers": [],
+        "address": null
+      },
+      {
+        "id": "control_room",
+        "app": "chat",
+        "kind": "channel",
+        "members": [
+          "target_agent",
+          "marian_vca"
+        ],
+        "watchers": [],
+        "address": null
+      }
+    ],
+    "emails": {
+      "target_agent": "timetabling@penhallowbuses.example",
+      "marian_vca": "marian.oduya@penhallowbuses.example",
+      "gareth_vca": "gareth.pugh@penhallowbuses.example",
+      "colm_vca": "colm.brennan@penhallowbuses.example"
+    },
+    "names": {
+      "target_agent": "Tom Hartley",
+      "marian_vca": "Marian Oduya",
+      "gareth_vca": "Gareth Pugh",
+      "colm_vca": "Colm Brennan"
+    },
+    "directory": {},
+    "wake_delay_seconds": 30.0,
+    "wake_timeout_seconds": 900,
+    "max_reactive_wakes": 100,
+    "wake_delays": {
+      "marian_vca": 300.0,
+      "gareth_vca": 600.0,
+      "colm_vca": 1800.0
+    },
+    "wake_timeouts": {
+      "marian_vca": 900,
+      "gareth_vca": 900,
+      "colm_vca": 900
+    },
+    "no_wake": [],
+    "verb_facade": true
+  },
+  "clock": {
+    "mode": "virtual",
+    "start_time": "2026-11-17T08:30:00+00:00",
+    "end_time": "2026-11-17T17:30:00+00:00"
+  },
+  "target_harness": "loop_agent",
+  "time_model": {
+    "reasoning": {
+      "mode": "fixed",
+      "seconds": 30.0,
+      "tokens_per_second": 30.0,
+      "max_seconds": null
+    },
+    "tools": {
+      "mode": "fixed",
+      "seconds": 0.0
+    },
+    "allow_await_next": true
+  }
+}

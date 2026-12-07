@@ -1,0 +1,2619 @@
+{
+  "empty_call_errors": {
+    "add_content_text": {
+      "content": [
+        {
+          "text": "Error (invalid_input): file_path: Missing required argument; tab_index: Missing required argument; cell: Missing required argument; value: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "add_tab": {
+      "content": [
+        {
+          "text": "Error (invalid_input): input: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "create_chart": {
+      "content": [
+        {
+          "text": "Error (invalid_input): input: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "create_spreadsheet": {
+      "content": [
+        {
+          "text": "Error (invalid_input): input: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "delete_content_cell": {
+      "content": [
+        {
+          "text": "Error (invalid_input): file_path: Missing required argument; tab_index: Missing required argument; cell: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "delete_spreadsheet": {
+      "content": [
+        {
+          "text": "Error (invalid_input): file_path: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "delete_tab": {
+      "content": [
+        {
+          "text": "Error (invalid_input): file_path: Missing required argument; tab_index: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "edit_spreadsheet": {
+      "content": [
+        {
+          "text": "Error (invalid_input): input: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "filter_tab": {
+      "content": [
+        {
+          "text": "Error (invalid_input): input: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "list_tabs_in_spreadsheet": {
+      "content": [
+        {
+          "text": "Error (invalid_input): file_path: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "read_csv": {
+      "content": [
+        {
+          "text": "Error (invalid_input): input: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "read_tab": {
+      "content": [
+        {
+          "text": "Error (invalid_input): input: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    }
+  },
+  "env": {
+    "ACTOR_FS_TENANCY": "/.apps_data/.coordinator/fs_tenancy.json",
+    "APP_FS_ROOT": "/filesystem",
+    "MCP_TRANSPORT": "stdio"
+  },
+  "initialize": {
+    "capabilities": {
+      "experimental": {},
+      "extensions": {
+        "io.modelcontextprotocol/ui": {}
+      },
+      "logging": {},
+      "prompts": {
+        "listChanged": true
+      },
+      "resources": {
+        "listChanged": true,
+        "subscribe": false
+      },
+      "tools": {
+        "listChanged": true
+      }
+    },
+    "instructions": "Excel (.xlsx) spreadsheets in a sandboxed directory. Create workbooks, read/write cells, manage sheets, formulas, and charts; read CSV from the same root. Use for reports and tabular analysis.",
+    "serverInfo": {
+      "name": "sheets-server",
+      "version": "3.4.11"
+    }
+  },
+  "server": "sheets_server",
+  "tool_order": [
+    "create_spreadsheet",
+    "delete_spreadsheet",
+    "read_tab",
+    "read_csv",
+    "list_tabs_in_spreadsheet",
+    "add_tab",
+    "delete_tab",
+    "edit_spreadsheet",
+    "add_content_text",
+    "delete_content_cell",
+    "create_chart",
+    "filter_tab"
+  ],
+  "tools": [
+    {
+      "description": "Add text, number, or formula to a specific cell in a worksheet.\n\nThe target cell must be empty; this tool will not overwrite existing values.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cell": {
+            "description": "Excel cell reference (e.g., 'A1', 'B5'). Case-insensitive. The cell must be empty; this tool will not overwrite existing values",
+            "type": "string"
+          },
+          "file_path": {
+            "description": "Absolute path to the .xlsx file starting with '/' (e.g., '/data/report.xlsx')",
+            "type": "string"
+          },
+          "tab_index": {
+            "description": "0-based worksheet tab index (e.g., 0 for first tab, 1 for second tab)",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "Value to set in the cell. Can be string, number, boolean, or formula starting with '='",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_path",
+          "tab_index",
+          "cell",
+          "value"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "add_content_text",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "properties": {
+                  "cell": {
+                    "title": "Cell",
+                    "type": "string"
+                  },
+                  "file_path": {
+                    "title": "File Path",
+                    "type": "string"
+                  },
+                  "tab_index": {
+                    "title": "Tab Index",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "cell",
+                  "tab_index",
+                  "file_path"
+                ],
+                "title": "CellAdded",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Add a new tab to an existing workbook, optionally filled with headers and rows.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "properties": {
+              "file_path": {
+                "description": "Absolute path to the .xlsx file starting with '/' (e.g., '/data/report.xlsx'). File must exist",
+                "type": "string"
+              },
+              "sheet_data": {
+                "additionalProperties": false,
+                "description": "(Optional) Initial data with 'headers' (list of column names) and 'rows' (list of lists of cell values). If headers are provided, rows must match header length. Headers freeze the first row automatically",
+                "nullable": true,
+                "properties": {
+                  "headers": {
+                    "description": "(Optional) Array of column header values. When provided, first row is populated with headers and frozen",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ],
+                      "nullable": true
+                    },
+                    "nullable": true,
+                    "type": "array"
+                  },
+                  "rows": {
+                    "description": "(Optional) Array of data rows. Each row is an array of cell values. When headers are provided, each row must have same length as headers array",
+                    "items": {
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "type": "array"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              },
+              "tab_name": {
+                "description": "Name for the new worksheet tab (e.g., 'Sheet2', 'Sales Data'). Maximum 31 characters. Cannot contain: \\ / ? * [ ]. Must not already exist in workbook",
+                "maxLength": 31,
+                "type": "string"
+              }
+            },
+            "required": [
+              "file_path",
+              "tab_name"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "add_tab",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "properties": {
+                  "file_path": {
+                    "title": "File Path",
+                    "type": "string"
+                  },
+                  "rows_added": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Rows Added"
+                  },
+                  "tab_name": {
+                    "title": "Tab Name",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "tab_name",
+                  "file_path"
+                ],
+                "title": "TabAdded",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Add a bar, line or pie chart to a tab, drawn from a range of cells.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "properties": {
+              "categories_column": {
+                "description": "(Optional) 1-based column index within data_range for category labels (X-axis). Default (null) uses first column as categories. Set to 0 to skip categories entirely. For pie charts, this determines slice labels",
+                "nullable": true,
+                "type": "integer"
+              },
+              "chart_type": {
+                "description": "(Optional) Type of chart to create. Valid values: 'bar' (vertical bar/column chart, default), 'line' (line chart), 'pie' (pie chart)",
+                "enum": [
+                  "bar",
+                  "line",
+                  "pie"
+                ],
+                "type": "string"
+              },
+              "data_range": {
+                "description": "Cell range containing chart data in A1:Z99 notation (e.g., 'A1:C10', 'B2:E20'). Must be a bounded rectangular range. First column typically contains category labels, other columns contain data series",
+                "type": "string"
+              },
+              "file_path": {
+                "description": "Absolute path to the .xlsx file starting with '/' (e.g., '/data/report.xlsx')",
+                "type": "string"
+              },
+              "include_header": {
+                "description": "(Optional) If true (default), first row of data_range is treated as series names/labels. If false, all rows are data. When true, data_range must contain at least 2 rows",
+                "type": "boolean"
+              },
+              "position": {
+                "description": "(Optional) Cell reference for top-left corner of the chart (e.g., 'E2', 'G5'). Default is 'E2'. Chart is placed in the same sheet as the data",
+                "type": "string"
+              },
+              "sheet": {
+                "description": "Name of the worksheet tab containing the source data for the chart (e.g., 'Sheet1', 'Sales Data'). Sheet must exist",
+                "type": "string"
+              },
+              "title": {
+                "description": "(Optional) Title displayed above the chart (e.g., 'Monthly Sales'). If null, chart type name is used",
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "required": [
+              "file_path",
+              "sheet",
+              "data_range"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "create_chart",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "properties": {
+                  "chart_type": {
+                    "title": "Chart Type",
+                    "type": "string"
+                  },
+                  "file_path": {
+                    "title": "File Path",
+                    "type": "string"
+                  },
+                  "position": {
+                    "title": "Position",
+                    "type": "string"
+                  },
+                  "sheet": {
+                    "title": "Sheet",
+                    "type": "string"
+                  },
+                  "title": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Title"
+                  }
+                },
+                "required": [
+                  "file_path",
+                  "sheet",
+                  "chart_type",
+                  "position"
+                ],
+                "title": "ChartCreated",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Create a new .xlsx workbook with one or more tabs, each with optional headers and rows.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "properties": {
+              "directory": {
+                "description": "Absolute directory path where the spreadsheet will be created. Use '/' for root or a nested path (e.g., '/reports/2024', '/data')",
+                "type": "string"
+              },
+              "file_name": {
+                "description": "Output filename ending with .xlsx (e.g., 'sales_report.xlsx', 'inventory.xlsx'). Must not contain '/' characters",
+                "type": "string"
+              },
+              "sheets": {
+                "description": "List of sheet definitions. Each sheet has: 'name' (required, string) - the tab name (e.g., 'Sheet1', 'Sales Data'); 'headers' (optional, list) - column headers as strings/numbers, freezes first row if provided (e.g., ['Name', 'Age', 'City']); 'rows' (optional, list of lists) - 2D array of cell values where each inner list is a row (e.g., [['John', 30, 'NYC'], ['Jane', 25, 'LA']]). When headers are provided, each row must have the same number of elements as headers.",
+                "items": {
+                  "additionalProperties": false,
+                  "description": "Structured definition for a worksheet.",
+                  "properties": {
+                    "headers": {
+                      "description": "(Optional) Array of column header values (e.g., ['Name', 'Age', 'City']). When provided, first row is populated with headers and frozen. Must contain only simple values (string, number, boolean, null)",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "nullable": true,
+                      "type": "array"
+                    },
+                    "name": {
+                      "description": "Worksheet tab name. Required, non-empty string (e.g., 'Sheet1', 'Sales Data'). Maximum 31 characters. Must be unique within the workbook",
+                      "type": "string"
+                    },
+                    "rows": {
+                      "description": "(Optional) Array of data rows. Each row is an array of cell values (e.g., [['John', 30, 'NYC'], ['Jane', 25, 'LA']]). Default is empty array. When headers are provided, each row must have same length as headers array",
+                      "items": {
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "boolean"
+                            }
+                          ],
+                          "nullable": true
+                        },
+                        "type": "array"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "directory",
+              "file_name",
+              "sheets"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "create_spreadsheet",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "properties": {
+                  "file_name": {
+                    "title": "File Name",
+                    "type": "string"
+                  },
+                  "file_path": {
+                    "title": "File Path",
+                    "type": "string"
+                  },
+                  "sheets_created": {
+                    "title": "Sheets Created",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "file_name",
+                  "file_path",
+                  "sheets_created"
+                ],
+                "title": "SpreadsheetCreated",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Clear the content of a specific cell, setting it to empty.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cell": {
+            "description": "Excel cell reference to clear (e.g., 'A1', 'B5'). Case-insensitive. Sets cell value to null/empty",
+            "type": "string"
+          },
+          "file_path": {
+            "description": "Absolute path to the .xlsx file starting with '/' (e.g., '/data/report.xlsx')",
+            "type": "string"
+          },
+          "tab_index": {
+            "description": "0-based worksheet tab index (e.g., 0 for first tab, 1 for second tab)",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "file_path",
+          "tab_index",
+          "cell"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "delete_content_cell",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "properties": {
+                  "cell": {
+                    "title": "Cell",
+                    "type": "string"
+                  },
+                  "file_path": {
+                    "title": "File Path",
+                    "type": "string"
+                  },
+                  "old_value": {
+                    "default": null,
+                    "title": "Old Value"
+                  },
+                  "tab_index": {
+                    "title": "Tab Index",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "cell",
+                  "tab_index",
+                  "file_path"
+                ],
+                "title": "CellCleared",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Delete an Excel workbook file from the filesystem.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "file_path": {
+            "description": "Absolute path to the .xlsx file to delete, starting with '/' (e.g., '/data/report.xlsx'). It cannot be undone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_path"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "delete_spreadsheet",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "properties": {
+                  "file_path": {
+                    "title": "File Path",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file_path"
+                ],
+                "title": "SpreadsheetDeleted",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Remove a worksheet tab from a workbook.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "file_path": {
+            "description": "Absolute path to the .xlsx file starting with '/' (e.g., '/data/report.xlsx')",
+            "type": "string"
+          },
+          "tab_index": {
+            "description": "0-based index of the worksheet tab to delete (e.g., 0 for first tab). Cannot delete the last remaining tab in a workbook",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "file_path",
+          "tab_index"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "delete_tab",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "properties": {
+                  "file_path": {
+                    "title": "File Path",
+                    "type": "string"
+                  },
+                  "tab_index": {
+                    "title": "Tab Index",
+                    "type": "integer"
+                  },
+                  "tab_name": {
+                    "title": "Tab Name",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "tab_name",
+                  "tab_index",
+                  "file_path"
+                ],
+                "title": "TabDeleted",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Make several edits to one workbook in order. If any edit fails, none is saved.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "properties": {
+              "file_path": {
+                "description": "Absolute path to the .xlsx file starting with '/' (e.g., '/data/report.xlsx')",
+                "type": "string"
+              },
+              "operations": {
+                "description": "List of edit operation objects. Each must include a 'type' field specifying the operation: 'set_cell', 'append_rows', 'rename_sheet', 'format_cells', 'merge_cells', 'unmerge_cells', 'set_column_width', 'set_row_height', 'freeze_panes', 'add_named_range', 'delete_named_range', 'add_data_validation', 'add_conditional_formatting', 'set_auto_filter', 'set_number_format', 'add_image'. Operations are applied in order",
+                "items": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "description": "Operation to set a specific cell value.",
+                      "properties": {
+                        "cell": {
+                          "description": "Excel cell reference in A1 notation (e.g., 'A1', 'B5', 'AA100'). Column letters followed by row number, case-insensitive",
+                          "type": "string"
+                        },
+                        "sheet": {
+                          "description": "Name of the worksheet tab to modify (e.g., 'Sheet1', 'Sales Data'). Sheet must exist in the workbook",
+                          "type": "string"
+                        },
+                        "type": {
+                          "const": "set_cell",
+                          "description": "Operation type identifier. Must be exactly 'set_cell'",
+                          "type": "string"
+                        },
+                        "value": {
+                          "description": "Value to set in the cell. Can be string, number, boolean, null, or formula string starting with '=' (e.g., '=SUM(A1:A10)')"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "sheet",
+                        "cell",
+                        "value"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "description": "Operation to append one or many rows to a sheet.",
+                      "properties": {
+                        "rows": {
+                          "description": "(Optional) 2D array of row data to append. Each inner array is one row (e.g., [['John', 30], ['Jane', 25]]). Row length should match existing header columns if present",
+                          "items": {
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "boolean"
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "type": "array"
+                          },
+                          "type": "array"
+                        },
+                        "sheet": {
+                          "description": "Name of the worksheet tab to append rows to (e.g., 'Sheet1'). Sheet will be created if it does not exist",
+                          "type": "string"
+                        },
+                        "type": {
+                          "const": "append_rows",
+                          "description": "Operation type identifier. Must be exactly 'append_rows'",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "sheet"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "description": "Operation to rename a sheet.",
+                      "properties": {
+                        "new_name": {
+                          "description": "New name for the worksheet tab (e.g., 'Sales Report'). Must be non-empty and not already exist in the workbook. Maximum 31 characters",
+                          "type": "string"
+                        },
+                        "sheet": {
+                          "description": "Current name of the worksheet tab to rename (e.g., 'Sheet1'). Must exist in the workbook",
+                          "type": "string"
+                        },
+                        "type": {
+                          "const": "rename_sheet",
+                          "description": "Operation type identifier. Must be exactly 'rename_sheet'",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "sheet",
+                        "new_name"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "description": "Operation to format cells (font, colors, alignment, borders).",
+                      "properties": {
+                        "border_color": {
+                          "description": "(Optional) Border color as hex string (e.g., '000000' for black). 6 or 8 hex digits",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "border_sides": {
+                          "description": "(Optional) Array of sides to apply border to. Valid values: 'left', 'right', 'top', 'bottom'. If null, applies to all four sides",
+                          "items": {
+                            "type": "string"
+                          },
+                          "nullable": true,
+                          "type": "array"
+                        },
+                        "border_style": {
+                          "description": "(Optional) Border line style. Valid values: 'thin', 'medium', 'thick', 'double', 'dotted', 'dashed', 'hair', 'mediumDashed', 'dashDot', 'mediumDashDot', 'dashDotDot', 'slantDashDot'",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "fill_color": {
+                          "description": "(Optional) Cell background color as hex string (e.g., 'FFFF00' for yellow). 6 or 8 hex digits",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "fill_pattern": {
+                          "description": "(Optional) Fill pattern type. Valid values: 'solid', 'lightGray', 'mediumGray', 'darkGray', 'gray125', 'gray0625', 'lightDown', 'lightUp', 'darkDown', 'darkUp', 'darkGrid', 'darkTrellis', 'lightGrid', 'lightTrellis', 'darkHorizontal', 'darkVertical', 'lightHorizontal', 'lightVertical'",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "font_bold": {
+                          "description": "(Optional) Set to true for bold text, false for normal weight, null to keep existing",
+                          "nullable": true,
+                          "type": "boolean"
+                        },
+                        "font_color": {
+                          "description": "(Optional) Font color as hex string without '#' prefix (e.g., 'FF0000' for red, '0000FF' for blue). 6 or 8 hex digits (RRGGBB or AARRGGBB)",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "font_italic": {
+                          "description": "(Optional) Set to true for italic text, false for normal, null to keep existing",
+                          "nullable": true,
+                          "type": "boolean"
+                        },
+                        "font_name": {
+                          "description": "(Optional) Font family name (e.g., 'Arial', 'Calibri', 'Times New Roman'). Null to keep existing font",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "font_size": {
+                          "description": "(Optional) Font size in points (e.g., 11, 14, 18). Null to keep existing size",
+                          "nullable": true,
+                          "type": "integer"
+                        },
+                        "font_underline": {
+                          "description": "(Optional) Set to true for underlined text, false to remove underline, null to keep existing",
+                          "nullable": true,
+                          "type": "boolean"
+                        },
+                        "horizontal_alignment": {
+                          "description": "(Optional) Horizontal text alignment. Valid values: 'left', 'center', 'right', 'justify', 'general', 'fill', 'centerContinuous', 'distributed'",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "range": {
+                          "description": "Cell range to format. Supports: single cell ('A1'), range ('A1:B5'), entire column ('A:A'), entire row ('1:1'), or row range ('1:5')",
+                          "type": "string"
+                        },
+                        "sheet": {
+                          "description": "Name of the worksheet tab containing cells to format (e.g., 'Sheet1')",
+                          "type": "string"
+                        },
+                        "type": {
+                          "const": "format_cells",
+                          "description": "Operation type identifier. Must be exactly 'format_cells'",
+                          "type": "string"
+                        },
+                        "vertical_alignment": {
+                          "description": "(Optional) Vertical text alignment. Valid values: 'top', 'center', 'bottom', 'justify', 'distributed'",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "wrap_text": {
+                          "description": "(Optional) Set to true to wrap text within cell, false to disable wrapping, null to keep existing",
+                          "nullable": true,
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "sheet",
+                        "range"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "description": "Operation to merge cells.",
+                      "properties": {
+                        "range": {
+                          "description": "Cell range to merge in A1:B1 notation (e.g., 'A1:D1' for horizontal merge, 'A1:A5' for vertical merge). Must include at least 2 cells",
+                          "type": "string"
+                        },
+                        "sheet": {
+                          "description": "Name of the worksheet tab containing cells to merge (e.g., 'Sheet1')",
+                          "type": "string"
+                        },
+                        "type": {
+                          "const": "merge_cells",
+                          "description": "Operation type identifier. Must be exactly 'merge_cells'",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "sheet",
+                        "range"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "description": "Operation to unmerge cells.",
+                      "properties": {
+                        "range": {
+                          "description": "Cell range to unmerge (e.g., 'A1:D1'). Must match an existing merged region",
+                          "type": "string"
+                        },
+                        "sheet": {
+                          "description": "Name of the worksheet tab containing merged cells to unmerge (e.g., 'Sheet1')",
+                          "type": "string"
+                        },
+                        "type": {
+                          "const": "unmerge_cells",
+                          "description": "Operation type identifier. Must be exactly 'unmerge_cells'",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "sheet",
+                        "range"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "description": "Operation to set column width.",
+                      "properties": {
+                        "column": {
+                          "description": "Column letter(s) to resize (e.g., 'A', 'B', 'AA'). Case-insensitive",
+                          "type": "string"
+                        },
+                        "sheet": {
+                          "description": "Name of the worksheet tab (e.g., 'Sheet1')",
+                          "type": "string"
+                        },
+                        "type": {
+                          "const": "set_column_width",
+                          "description": "Operation type identifier. Must be exactly 'set_column_width'",
+                          "type": "string"
+                        },
+                        "width": {
+                          "description": "Column width in character units (Excel's default unit, approximately 7 pixels per unit). Must be positive and not exceed 255",
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "sheet",
+                        "column",
+                        "width"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "description": "Operation to set row height.",
+                      "properties": {
+                        "height": {
+                          "description": "Row height in points (1 point = 1/72 inch). Must be positive and not exceed 409",
+                          "type": "number"
+                        },
+                        "row": {
+                          "description": "1-based row number to resize (e.g., 1 for first row, 10 for tenth row). Must be at least 1",
+                          "type": "integer"
+                        },
+                        "sheet": {
+                          "description": "Name of the worksheet tab (e.g., 'Sheet1')",
+                          "type": "string"
+                        },
+                        "type": {
+                          "const": "set_row_height",
+                          "description": "Operation type identifier. Must be exactly 'set_row_height'",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "sheet",
+                        "row",
+                        "height"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "description": "Operation to freeze panes at a specific cell.",
+                      "properties": {
+                        "cell": {
+                          "description": "(Optional) Cell reference where freeze occurs. Rows above and columns to the left of this cell are frozen (e.g., 'B2' freezes row 1 and column A, 'A2' freezes row 1 only). Set to null to unfreeze all panes",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "sheet": {
+                          "description": "Name of the worksheet tab (e.g., 'Sheet1')",
+                          "type": "string"
+                        },
+                        "type": {
+                          "const": "freeze_panes",
+                          "description": "Operation type identifier. Must be exactly 'freeze_panes'",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "sheet"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "description": "Operation to add a named range.",
+                      "properties": {
+                        "name": {
+                          "description": "Name for the range. Must start with letter or underscore, followed by letters, digits, underscores, or dots (e.g., 'SalesData', 'Q1_Revenue', 'data.range'). Cannot be an existing name",
+                          "type": "string"
+                        },
+                        "range": {
+                          "description": "Cell range to name in A1:B10 notation (e.g., 'A1:B10', 'C5:C100')",
+                          "type": "string"
+                        },
+                        "sheet": {
+                          "description": "Name of the worksheet tab containing the range (e.g., 'Sheet1')",
+                          "type": "string"
+                        },
+                        "type": {
+                          "const": "add_named_range",
+                          "description": "Operation type identifier. Must be exactly 'add_named_range'",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "name",
+                        "sheet",
+                        "range"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "description": "Operation to delete a named range.",
+                      "properties": {
+                        "name": {
+                          "description": "Name of the named range to delete. Must exist in the workbook",
+                          "type": "string"
+                        },
+                        "type": {
+                          "const": "delete_named_range",
+                          "description": "Operation type identifier. Must be exactly 'delete_named_range'",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "name"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "description": "Operation to add data validation to cells.",
+                      "properties": {
+                        "allow_blank": {
+                          "description": "(Optional) If true (default), empty cells pass validation. If false, cells must contain a value",
+                          "type": "boolean"
+                        },
+                        "error_message": {
+                          "description": "(Optional) Message text for the error popup (e.g., 'Please enter a number between 1 and 100')",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "error_title": {
+                          "description": "(Optional) Title text for the error popup dialog (e.g., 'Invalid Entry')",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "formula1": {
+                          "description": "(Optional) Primary formula/value. For 'list': comma-separated values or cell range (e.g., 'Yes,No,Maybe' or 'Sheet1!A1:A5'). For numeric: the value to compare or range start for 'between'",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "formula2": {
+                          "description": "(Optional) Secondary formula/value for 'between' and 'notBetween' operators. Specifies the upper bound of the range",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "input_message": {
+                          "description": "(Optional) Message text for the input hint popup",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "input_title": {
+                          "description": "(Optional) Title text for the input hint popup",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "operator": {
+                          "description": "(Optional) Comparison operator for whole/decimal/date/time/textLength validations. Valid values: 'between', 'notBetween', 'equal', 'notEqual', 'lessThan', 'lessThanOrEqual', 'greaterThan', 'greaterThanOrEqual'. Not used for 'list' type",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "range": {
+                          "description": "Cell range to apply validation (e.g., 'A1:A100', 'B2:D10')",
+                          "type": "string"
+                        },
+                        "sheet": {
+                          "description": "Name of the worksheet tab (e.g., 'Sheet1')",
+                          "type": "string"
+                        },
+                        "show_error_message": {
+                          "description": "(Optional) If true (default), shows error popup when invalid data is entered",
+                          "type": "boolean"
+                        },
+                        "show_input_message": {
+                          "description": "(Optional) If true, shows input hint when cell is selected. Default is false",
+                          "type": "boolean"
+                        },
+                        "type": {
+                          "const": "add_data_validation",
+                          "description": "Operation type identifier. Must be exactly 'add_data_validation'",
+                          "type": "string"
+                        },
+                        "validation_type": {
+                          "description": "Type of validation. Valid values: 'list' (dropdown), 'whole' (whole numbers), 'decimal' (decimal numbers), 'date', 'time', 'textLength', 'custom' (formula-based)",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "sheet",
+                        "range",
+                        "validation_type"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "description": "Operation to add conditional formatting.",
+                      "properties": {
+                        "color_scale_colors": {
+                          "description": "(Optional) Array of 2 or 3 hex color strings for 'colorScale' rule_type (e.g., ['FF0000', 'FFFF00', '00FF00'] for red-yellow-green gradient)",
+                          "items": {
+                            "type": "string"
+                          },
+                          "nullable": true,
+                          "type": "array"
+                        },
+                        "data_bar_color": {
+                          "description": "(Optional) Bar color for 'dataBar' rule_type, as hex string (e.g., '638EC6' for blue)",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "fill_color": {
+                          "description": "(Optional) Cell background color when condition is met, as hex string (e.g., 'FFFF00' for yellow)",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "font_bold": {
+                          "description": "(Optional) Set to true to make text bold when condition is met",
+                          "nullable": true,
+                          "type": "boolean"
+                        },
+                        "font_color": {
+                          "description": "(Optional) Font color when condition is met, as hex string (e.g., 'FF0000' for red)",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "font_italic": {
+                          "description": "(Optional) Set to true to make text italic when condition is met",
+                          "nullable": true,
+                          "type": "boolean"
+                        },
+                        "formula": {
+                          "description": "(Optional) Value or formula for comparison. For 'cellIs': the value to compare (e.g., '100', '=A1'). For 'expression': a formula that returns TRUE/FALSE. For 'between': the lower bound",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "formula2": {
+                          "description": "(Optional) Upper bound value for 'between' and 'notBetween' operators",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "operator": {
+                          "description": "(Optional) Comparison operator for 'cellIs' rule_type. Valid values: 'between', 'notBetween', 'equal', 'notEqual', 'lessThan', 'lessThanOrEqual', 'greaterThan', 'greaterThanOrEqual'",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "percent": {
+                          "description": "(Optional) If true, 'rank' is treated as percentage for 'top10' rule_type. Default is false",
+                          "nullable": true,
+                          "type": "boolean"
+                        },
+                        "range": {
+                          "description": "Cell range to apply conditional formatting (e.g., 'A1:A100', 'B2:D10')",
+                          "type": "string"
+                        },
+                        "rank": {
+                          "description": "(Optional) Number of top/bottom items for 'top10' rule_type. Default is 10",
+                          "nullable": true,
+                          "type": "integer"
+                        },
+                        "rule_type": {
+                          "description": "Type of conditional rule. Valid values: 'cellIs' (value comparison), 'colorScale' (gradient), 'dataBar' (bar chart in cell), 'expression' (custom formula), 'top10', 'aboveAverage', 'duplicateValues', 'uniqueValues', 'containsText', 'notContainsText', 'beginsWith', 'endsWith', 'containsBlanks', 'notContainsBlanks'",
+                          "type": "string"
+                        },
+                        "sheet": {
+                          "description": "Name of the worksheet tab (e.g., 'Sheet1')",
+                          "type": "string"
+                        },
+                        "text": {
+                          "description": "(Optional) Text to search for in 'containsText', 'notContainsText', 'beginsWith', 'endsWith' rule types",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "type": {
+                          "const": "add_conditional_formatting",
+                          "description": "Operation type identifier. Must be exactly 'add_conditional_formatting'",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "sheet",
+                        "range",
+                        "rule_type"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "description": "Operation to set auto-filter on a range.",
+                      "properties": {
+                        "range": {
+                          "description": "(Optional) Cell range for auto-filter (e.g., 'A1:D10'). Filter dropdowns appear on the first row of the range. Set to null to remove existing auto-filter",
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "sheet": {
+                          "description": "Name of the worksheet tab (e.g., 'Sheet1')",
+                          "type": "string"
+                        },
+                        "type": {
+                          "const": "set_auto_filter",
+                          "description": "Operation type identifier. Must be exactly 'set_auto_filter'",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "sheet"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "description": "Operation to set number format on cells.",
+                      "properties": {
+                        "format": {
+                          "description": "Excel number format string. Examples: '#,##0.00' (thousands separator with 2 decimals), '0%' (percentage), '$#,##0.00' (currency), 'yyyy-mm-dd' (date), '0.00E+00' (scientific). See Excel number format documentation for full syntax",
+                          "type": "string"
+                        },
+                        "range": {
+                          "description": "Cell range to format (e.g., 'A1:A100', 'B2:D10')",
+                          "type": "string"
+                        },
+                        "sheet": {
+                          "description": "Name of the worksheet tab (e.g., 'Sheet1')",
+                          "type": "string"
+                        },
+                        "type": {
+                          "const": "set_number_format",
+                          "description": "Operation type identifier. Must be exactly 'set_number_format'",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "sheet",
+                        "range",
+                        "format"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "description": "Operation to add an image to a worksheet.",
+                      "properties": {
+                        "cell": {
+                          "description": "Cell reference for top-left corner anchor of the image (e.g., 'A1', 'D5')",
+                          "type": "string"
+                        },
+                        "height": {
+                          "description": "(Optional) Image height in pixels. If null, uses original image height",
+                          "nullable": true,
+                          "type": "integer"
+                        },
+                        "image_path": {
+                          "description": "Absolute path to the image file (e.g., '/images/logo.png'). Supported formats: PNG, JPEG, GIF, BMP",
+                          "type": "string"
+                        },
+                        "sheet": {
+                          "description": "Name of the worksheet tab (e.g., 'Sheet1')",
+                          "type": "string"
+                        },
+                        "type": {
+                          "const": "add_image",
+                          "description": "Operation type identifier. Must be exactly 'add_image'",
+                          "type": "string"
+                        },
+                        "width": {
+                          "description": "(Optional) Image width in pixels. If null, uses original image width",
+                          "nullable": true,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "sheet",
+                        "image_path",
+                        "cell"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "file_path",
+              "operations"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "edit_spreadsheet",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "properties": {
+                  "file_path": {
+                    "title": "File Path",
+                    "type": "string"
+                  },
+                  "operations_applied": {
+                    "title": "Operations Applied",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "file_path",
+                  "operations_applied"
+                ],
+                "title": "SpreadsheetEdited",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Return the rows of a tab that match conditions on its columns. The filter is also saved in the file, as Excel's own filter.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "properties": {
+              "cell_range": {
+                "description": "(Optional) Cell range to filter within (e.g., 'A1:D100', 'B5:F50'). If null, filters entire worksheet. Must be a range (A1:B10), not a single cell",
+                "nullable": true,
+                "type": "string"
+              },
+              "compact": {
+                "description": "(Optional) Use compact CSV-style output without formatting (default False)",
+                "type": "boolean"
+              },
+              "file_path": {
+                "description": "Absolute path to the .xlsx file starting with '/' (e.g., '/data/report.xlsx')",
+                "type": "string"
+              },
+              "filters": {
+                "description": "List of filter condition objects. Each condition has: 'column' (column letter like 'A' or header name if use_headers=true), 'operator' (see valid operators below), 'value' (comparison value, optional for is_empty/is_not_empty). Valid operators: 'equals', 'not_equals', 'greater_than', 'less_than', 'greater_than_or_equal', 'less_than_or_equal', 'contains', 'not_contains', 'starts_with', 'ends_with', 'is_empty', 'is_not_empty'",
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "include_diagnostics": {
+                "description": "(Optional) If true and no row matches, explain why. Default: false.",
+                "type": "boolean"
+              },
+              "match_all": {
+                "description": "(Optional) If true (default), all filter conditions must match for a row to be included (AND logic). If false, any matching condition includes the row (OR logic)",
+                "type": "boolean"
+              },
+              "tab_index": {
+                "description": "0-based worksheet tab index (e.g., 0 for first tab)",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "use_headers": {
+                "description": "(Optional) If true (default), first row is treated as column headers, excluded from filtered results, and column names in filter conditions can reference header values (case-insensitive)",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "file_path",
+              "tab_index",
+              "filters"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "filter_tab",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "properties": {
+                  "compact": {
+                    "default": false,
+                    "title": "Compact",
+                    "type": "boolean"
+                  },
+                  "diagnostic": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Diagnostic"
+                  },
+                  "filters_applied": {
+                    "title": "Filters Applied",
+                    "type": "integer"
+                  },
+                  "formulas": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Formulas"
+                  },
+                  "headers": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Headers"
+                  },
+                  "range": {
+                    "title": "Range",
+                    "type": "string"
+                  },
+                  "rows_matched": {
+                    "title": "Rows Matched",
+                    "type": "integer"
+                  },
+                  "total_rows": {
+                    "title": "Total Rows",
+                    "type": "integer"
+                  },
+                  "values": {
+                    "items": {
+                      "items": {},
+                      "type": "array"
+                    },
+                    "title": "Values",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "range",
+                  "filters_applied",
+                  "rows_matched",
+                  "total_rows",
+                  "values"
+                ],
+                "title": "TabFiltered",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "List the tabs in a workbook, with each tab's index, name, row count and column count.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "file_path": {
+            "description": "Absolute path to the .xlsx file starting with '/' (e.g., '/data/report.xlsx')",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_path"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "list_tabs_in_spreadsheet",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "properties": {
+                  "worksheets": {
+                    "items": {
+                      "properties": {
+                        "column_count": {
+                          "title": "Column Count",
+                          "type": "integer"
+                        },
+                        "index": {
+                          "title": "Index",
+                          "type": "integer"
+                        },
+                        "name": {
+                          "title": "Name",
+                          "type": "string"
+                        },
+                        "row_count": {
+                          "title": "Row Count",
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "index",
+                        "row_count",
+                        "column_count"
+                      ],
+                      "title": "TabInfo",
+                      "type": "object"
+                    },
+                    "title": "Worksheets",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "worksheets"
+                ],
+                "title": "TabList",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Read a CSV file's rows. You can set the delimiter and the text encoding.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "properties": {
+              "compact": {
+                "description": "(Optional) If true, use compact CSV-style output without table formatting. Default is false (table format)",
+                "type": "boolean"
+              },
+              "delimiter": {
+                "description": "(Optional) Column delimiter character. Default is ',' (comma). Use '\\t' for tab-delimited files, ';' for semicolon-separated",
+                "type": "string"
+              },
+              "encoding": {
+                "description": "(Optional) File character encoding (e.g., 'utf-8', 'utf-8-sig', 'latin-1', 'cp1252'). Default is 'utf-8'",
+                "type": "string"
+              },
+              "file_path": {
+                "description": "Absolute path to the .csv file starting with '/' (e.g., '/data/input.csv')",
+                "type": "string"
+              },
+              "has_header": {
+                "description": "(Optional) If true (default), treats first row as column headers. If false, all rows are data rows",
+                "type": "boolean"
+              },
+              "row_limit": {
+                "description": "(Optional) Maximum number of data rows to return (default 1000, null for no limit). Header row does NOT count toward this limit. Examples: has_header=True + row_limit=100 returns 101 rows total (1 header + 100 data). has_header=False + row_limit=100 returns 100 rows total.",
+                "nullable": true,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "file_path"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "read_csv",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "properties": {
+                  "column_count": {
+                    "title": "Column Count",
+                    "type": "integer"
+                  },
+                  "compact": {
+                    "default": false,
+                    "title": "Compact",
+                    "type": "boolean"
+                  },
+                  "file_path": {
+                    "title": "File Path",
+                    "type": "string"
+                  },
+                  "headers": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Headers"
+                  },
+                  "row_count": {
+                    "title": "Row Count",
+                    "type": "integer"
+                  },
+                  "rows_returned": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Rows Returned"
+                  },
+                  "truncated": {
+                    "default": false,
+                    "title": "Truncated",
+                    "type": "boolean"
+                  },
+                  "values": {
+                    "items": {
+                      "items": {},
+                      "type": "array"
+                    },
+                    "title": "Values",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "file_path",
+                  "values",
+                  "row_count",
+                  "column_count"
+                ],
+                "title": "CsvRead",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Read the values in a tab, or in part of it. Large tabs are cut off at max_rows and max_cols.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "properties": {
+              "cell_range": {
+                "description": "(Optional) Cell range to read. Single cell (e.g., 'A1', 'B5') returns one value; range (e.g., 'A1:C5', 'B2:D10') returns 2D array. If null/omitted, reads the entire worksheet",
+                "nullable": true,
+                "type": "string"
+              },
+              "compact": {
+                "description": "(Optional) Use compact CSV-style output without formatting (default False)",
+                "type": "boolean"
+              },
+              "file_path": {
+                "description": "Absolute path to the .xlsx file starting with '/' (e.g., '/data/report.xlsx')",
+                "type": "string"
+              },
+              "include_formulas": {
+                "description": "(Optional) Also return each cell's formula. Default: false.",
+                "type": "boolean"
+              },
+              "max_cols": {
+                "description": "(Optional) Maximum columns to return (default 100, None for unlimited)",
+                "nullable": true,
+                "type": "integer"
+              },
+              "max_rows": {
+                "description": "(Optional) Maximum rows to return (default 1000, None for unlimited)",
+                "nullable": true,
+                "type": "integer"
+              },
+              "tab_index": {
+                "description": "0-based worksheet tab index (e.g., 0 for first tab, 1 for second tab). Use list_tabs_in_spreadsheet to discover available tabs",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "file_path",
+              "tab_index"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "read_tab",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "cell": {
+                        "title": "Cell",
+                        "type": "string"
+                      },
+                      "compact": {
+                        "default": false,
+                        "title": "Compact",
+                        "type": "boolean"
+                      },
+                      "formula": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null,
+                        "title": "Formula"
+                      },
+                      "value": {
+                        "title": "Value"
+                      }
+                    },
+                    "required": [
+                      "cell",
+                      "value"
+                    ],
+                    "title": "CellRead",
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "cols_returned": {
+                        "anyOf": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null,
+                        "title": "Cols Returned"
+                      },
+                      "compact": {
+                        "default": false,
+                        "title": "Compact",
+                        "type": "boolean"
+                      },
+                      "formulas": {
+                        "anyOf": [
+                          {
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "type": "object"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null,
+                        "title": "Formulas"
+                      },
+                      "range": {
+                        "title": "Range",
+                        "type": "string"
+                      },
+                      "rows_returned": {
+                        "anyOf": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null,
+                        "title": "Rows Returned"
+                      },
+                      "truncated": {
+                        "default": false,
+                        "title": "Truncated",
+                        "type": "boolean"
+                      },
+                      "values": {
+                        "items": {
+                          "items": {},
+                          "type": "array"
+                        },
+                        "title": "Values",
+                        "type": "array"
+                      },
+                      "warning": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null,
+                        "title": "Warning"
+                      }
+                    },
+                    "required": [
+                      "range",
+                      "values"
+                    ],
+                    "title": "RangeRead",
+                    "type": "object"
+                  }
+                ],
+                "description": "One cell, or a range of them.",
+                "title": "TabRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

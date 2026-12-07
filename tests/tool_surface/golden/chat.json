@@ -1,0 +1,1878 @@
+{
+  "empty_call_errors": {
+    "add_reaction": {
+      "content": [
+        {
+          "text": "Error (invalid_input): request: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "delete_post": {
+      "content": [
+        {
+          "text": "Error (invalid_input): request: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "get_channel_history": {
+      "content": [
+        {
+          "text": "Error (invalid_input): request: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "get_thread_replies": {
+      "content": [
+        {
+          "text": "Error (invalid_input): request: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "get_user_profile": {
+      "content": [
+        {
+          "text": "Error (invalid_input): request: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "get_users": {
+      "content": [
+        {
+          "text": "Error (invalid_input): request: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "list_channels": {
+      "content": [
+        {
+          "text": "Error (invalid_input): request: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "post_message": {
+      "content": [
+        {
+          "text": "Error (invalid_input): request: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "rename_channel": {
+      "content": [
+        {
+          "text": "Error (invalid_input): request: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    },
+    "reply_to_thread": {
+      "content": [
+        {
+          "text": "Error (invalid_input): request: Missing required argument",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    }
+  },
+  "env": {
+    "APP_APPS_DATA_ROOT": "/.apps_data",
+    "MCP_TRANSPORT": "stdio"
+  },
+  "initialize": {
+    "capabilities": {
+      "experimental": {},
+      "extensions": {
+        "io.modelcontextprotocol/ui": {}
+      },
+      "logging": {},
+      "prompts": {
+        "listChanged": true
+      },
+      "resources": {
+        "listChanged": true,
+        "subscribe": false
+      },
+      "tools": {
+        "listChanged": true
+      }
+    },
+    "instructions": "Team messaging: channels (groups/spaces), threaded replies, emoji reactions. Post messages, reply in threads, browse channel history, add reactions, soft-delete posts. Every call answers {ok, data, error}: data when it took effect, error (code, message, field) when it did not. Data stored in JSON under a configurable root; no external chat APIs. Use for team chat.",
+    "serverInfo": {
+      "name": "chat-server",
+      "version": "3.4.11"
+    }
+  },
+  "server": "chat_server",
+  "tool_order": [
+    "list_channels",
+    "get_channel_history",
+    "get_thread_replies",
+    "get_user_profile",
+    "get_users",
+    "post_message",
+    "reply_to_thread",
+    "add_reaction",
+    "delete_post",
+    "rename_channel"
+  ],
+  "tools": [
+    {
+      "description": "Add an emoji reaction to a message. Pass channel_id, emoji_name, and either post_id or\ntopic_id. With topic_id, the reaction goes on the newest message in that thread.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "request": {
+            "additionalProperties": false,
+            "description": "The reaction, and the message it goes on.",
+            "properties": {
+              "channel_id": {
+                "description": "The id of the channel that holds the message, from list_channels (for example, 'press_floor').",
+                "type": "string"
+              },
+              "emoji_name": {
+                "description": "The emoji character itself (for example, '👍', '❤' or '🎉'), not a name such as ':thumbsup:'.",
+                "maxLength": 998,
+                "type": "string"
+              },
+              "post_id": {
+                "description": "(Optional) The message_id of the message to react to (for example, 'press_floor/pf0001/pf0001'), from get_channel_history or get_thread_replies. A topic_id here means the message that started that thread. Give exactly one of post_id or topic_id.",
+                "nullable": true,
+                "type": "string"
+              },
+              "topic_id": {
+                "description": "(Optional) The topic_id of a thread. The newest message in that thread is the one used. Give exactly one of post_id or topic_id.",
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "required": [
+              "channel_id",
+              "emoji_name"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "add_reaction",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "description": "The reaction you added.",
+                "properties": {
+                  "changed": {
+                    "description": "False when you had already reacted with this emoji.",
+                    "title": "Changed",
+                    "type": "boolean"
+                  },
+                  "create_at": {
+                    "description": "When the reaction was added, as text such as 'Monday, March 08, 2027 at 09:05:00 PM UTC'.",
+                    "title": "Create At",
+                    "type": "string"
+                  },
+                  "emoji_name": {
+                    "description": "The emoji you added.",
+                    "title": "Emoji Name",
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "The message_id of the message you reacted to.",
+                    "title": "Id",
+                    "type": "string"
+                  },
+                  "user_id": {
+                    "description": "Your email address.",
+                    "title": "User Id",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "changed",
+                  "user_id",
+                  "emoji_name",
+                  "create_at"
+                ],
+                "title": "ReactionResponse",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Delete a message you posted. Its text and reactions are removed, and it shows as deleted.\nReplies to it stay. Deleting a message that is already deleted changes nothing.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "request": {
+            "additionalProperties": false,
+            "description": "The message to delete.",
+            "properties": {
+              "channel_id": {
+                "description": "The id of the channel that holds the message, from list_channels (for example, 'press_floor').",
+                "type": "string"
+              },
+              "post_id": {
+                "description": "The message_id of the message to delete (for example, 'press_floor/pf0001/pf0001'). You can delete only messages you posted.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "channel_id",
+              "post_id"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "delete_post",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "description": "The message you deleted.",
+                "properties": {
+                  "changed": {
+                    "description": "False when the message was already deleted.",
+                    "title": "Changed",
+                    "type": "boolean"
+                  },
+                  "deleted_reactions": {
+                    "default": 0,
+                    "description": "How many reactions were removed with the message.",
+                    "title": "Deleted Reactions",
+                    "type": "integer"
+                  },
+                  "deleted_replies": {
+                    "default": 0,
+                    "description": "How many replies the deleted message's thread has. The replies are not deleted.",
+                    "title": "Deleted Replies",
+                    "type": "integer"
+                  },
+                  "id": {
+                    "description": "The message_id of the deleted message.",
+                    "title": "Id",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "changed"
+                ],
+                "title": "DeletePostResponse",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Read a channel's messages, newest first. Only messages that start a thread are listed.\nUse get_thread_replies to read the replies. You can read only channels you belong to.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "request": {
+            "additionalProperties": false,
+            "description": "The channel to read, and which page.",
+            "properties": {
+              "channel_id": {
+                "description": "The id of the channel to read, from list_channels (for example, 'press_floor').",
+                "type": "string"
+              },
+              "limit": {
+                "description": "(Optional) How many messages that start a thread to return per page. Replies are not counted. Default: 30. At least 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "page": {
+                "description": "(Optional) Which page to return, counting from 0. Default: 0.",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "channel_id"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "get_channel_history",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "description": "Messages in a channel, one page.",
+                "properties": {
+                  "has_next": {
+                    "description": "True if there is a next page.",
+                    "title": "Has Next",
+                    "type": "boolean"
+                  },
+                  "has_prev": {
+                    "description": "True if there is an earlier page (page is more than 0).",
+                    "title": "Has Prev",
+                    "type": "boolean"
+                  },
+                  "messages": {
+                    "description": "Messages that start a thread, newest first. Replies are not included.",
+                    "items": {
+                      "description": "One chat message.",
+                      "properties": {
+                        "created_date": {
+                          "description": "When the message was posted, as text such as 'Monday, March 08, 2027 at 09:05:00 PM UTC'. 'Unknown' if not recorded.",
+                          "title": "Created Date",
+                          "type": "string"
+                        },
+                        "creator_email": {
+                          "description": "The author's email address. 'unknown@example.com' if not recorded.",
+                          "title": "Creator Email",
+                          "type": "string"
+                        },
+                        "creator_name": {
+                          "description": "The author's name. 'Unknown' if not recorded.",
+                          "title": "Creator Name",
+                          "type": "string"
+                        },
+                        "is_deleted": {
+                          "default": false,
+                          "description": "True if the message was deleted.",
+                          "title": "Is Deleted",
+                          "type": "boolean"
+                        },
+                        "message_id": {
+                          "description": "The message's id, written as '<channel id>/<topic_id>/<unique id>' (for example, 'press_floor/pf0001/pf0001'). Pass it as post_id to reply_to_thread, add_reaction, delete_post or get_thread_replies.",
+                          "title": "Message Id",
+                          "type": "string"
+                        },
+                        "reaction_count": {
+                          "default": 0,
+                          "description": "How many emoji reactions the message has.",
+                          "title": "Reaction Count",
+                          "type": "integer"
+                        },
+                        "reply_count": {
+                          "default": 0,
+                          "description": "How many replies the thread has. Read them with get_thread_replies. Always 0 in get_thread_replies results.",
+                          "title": "Reply Count",
+                          "type": "integer"
+                        },
+                        "text": {
+                          "description": "The text of the message. Empty if the message was deleted.",
+                          "title": "Text",
+                          "type": "string"
+                        },
+                        "topic_id": {
+                          "description": "The id of the thread the message is in. For the message that starts a thread, it is the last part of its message_id.",
+                          "title": "Topic Id",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message_id",
+                        "creator_name",
+                        "creator_email",
+                        "text",
+                        "created_date",
+                        "topic_id"
+                      ],
+                      "title": "MessageInfo",
+                      "type": "object"
+                    },
+                    "title": "Messages",
+                    "type": "array"
+                  },
+                  "page": {
+                    "description": "The page returned, counting from 0.",
+                    "title": "Page",
+                    "type": "integer"
+                  },
+                  "per_page": {
+                    "description": "The limit you asked for.",
+                    "title": "Per Page",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "messages",
+                  "has_next",
+                  "has_prev",
+                  "page",
+                  "per_page"
+                ],
+                "title": "GroupHistoryResponse",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Read a whole thread: the message that started it and every reply, oldest first.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "request": {
+            "additionalProperties": false,
+            "description": "The thread to read.",
+            "properties": {
+              "channel_id": {
+                "description": "The id of the channel that holds the thread, from list_channels (for example, 'press_floor').",
+                "type": "string"
+              },
+              "post_id": {
+                "description": "The message_id or topic_id of the thread, from get_channel_history (for example, 'press_floor/pf0001/pf0001' or 'pf0001').",
+                "type": "string"
+              }
+            },
+            "required": [
+              "channel_id",
+              "post_id"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "get_thread_replies",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "description": "A thread: its first message and its replies.",
+                "properties": {
+                  "posts": {
+                    "description": "The replies, oldest first. The first message of the thread is not included.",
+                    "items": {
+                      "description": "One chat message.",
+                      "properties": {
+                        "created_date": {
+                          "description": "When the message was posted, as text such as 'Monday, March 08, 2027 at 09:05:00 PM UTC'. 'Unknown' if not recorded.",
+                          "title": "Created Date",
+                          "type": "string"
+                        },
+                        "creator_email": {
+                          "description": "The author's email address. 'unknown@example.com' if not recorded.",
+                          "title": "Creator Email",
+                          "type": "string"
+                        },
+                        "creator_name": {
+                          "description": "The author's name. 'Unknown' if not recorded.",
+                          "title": "Creator Name",
+                          "type": "string"
+                        },
+                        "is_deleted": {
+                          "default": false,
+                          "description": "True if the message was deleted.",
+                          "title": "Is Deleted",
+                          "type": "boolean"
+                        },
+                        "message_id": {
+                          "description": "The message's id, written as '<channel id>/<topic_id>/<unique id>' (for example, 'press_floor/pf0001/pf0001'). Pass it as post_id to reply_to_thread, add_reaction, delete_post or get_thread_replies.",
+                          "title": "Message Id",
+                          "type": "string"
+                        },
+                        "reaction_count": {
+                          "default": 0,
+                          "description": "How many emoji reactions the message has.",
+                          "title": "Reaction Count",
+                          "type": "integer"
+                        },
+                        "reply_count": {
+                          "default": 0,
+                          "description": "How many replies the thread has. Read them with get_thread_replies. Always 0 in get_thread_replies results.",
+                          "title": "Reply Count",
+                          "type": "integer"
+                        },
+                        "text": {
+                          "description": "The text of the message. Empty if the message was deleted.",
+                          "title": "Text",
+                          "type": "string"
+                        },
+                        "topic_id": {
+                          "description": "The id of the thread the message is in. For the message that starts a thread, it is the last part of its message_id.",
+                          "title": "Topic Id",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message_id",
+                        "creator_name",
+                        "creator_email",
+                        "text",
+                        "created_date",
+                        "topic_id"
+                      ],
+                      "title": "MessageInfo",
+                      "type": "object"
+                    },
+                    "title": "Posts",
+                    "type": "array"
+                  },
+                  "root_post": {
+                    "anyOf": [
+                      {
+                        "description": "One chat message.",
+                        "properties": {
+                          "created_date": {
+                            "description": "When the message was posted, as text such as 'Monday, March 08, 2027 at 09:05:00 PM UTC'. 'Unknown' if not recorded.",
+                            "title": "Created Date",
+                            "type": "string"
+                          },
+                          "creator_email": {
+                            "description": "The author's email address. 'unknown@example.com' if not recorded.",
+                            "title": "Creator Email",
+                            "type": "string"
+                          },
+                          "creator_name": {
+                            "description": "The author's name. 'Unknown' if not recorded.",
+                            "title": "Creator Name",
+                            "type": "string"
+                          },
+                          "is_deleted": {
+                            "default": false,
+                            "description": "True if the message was deleted.",
+                            "title": "Is Deleted",
+                            "type": "boolean"
+                          },
+                          "message_id": {
+                            "description": "The message's id, written as '<channel id>/<topic_id>/<unique id>' (for example, 'press_floor/pf0001/pf0001'). Pass it as post_id to reply_to_thread, add_reaction, delete_post or get_thread_replies.",
+                            "title": "Message Id",
+                            "type": "string"
+                          },
+                          "reaction_count": {
+                            "default": 0,
+                            "description": "How many emoji reactions the message has.",
+                            "title": "Reaction Count",
+                            "type": "integer"
+                          },
+                          "reply_count": {
+                            "default": 0,
+                            "description": "How many replies the thread has. Read them with get_thread_replies. Always 0 in get_thread_replies results.",
+                            "title": "Reply Count",
+                            "type": "integer"
+                          },
+                          "text": {
+                            "description": "The text of the message. Empty if the message was deleted.",
+                            "title": "Text",
+                            "type": "string"
+                          },
+                          "topic_id": {
+                            "description": "The id of the thread the message is in. For the message that starts a thread, it is the last part of its message_id.",
+                            "title": "Topic Id",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "message_id",
+                          "creator_name",
+                          "creator_email",
+                          "text",
+                          "created_date",
+                          "topic_id"
+                        ],
+                        "title": "MessageInfo",
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "The message that started the thread."
+                  }
+                },
+                "required": [
+                  "posts"
+                ],
+                "title": "ThreadRepliesResponse",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Look up one person's profile by their username or email address from get_users.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "request": {
+            "additionalProperties": false,
+            "description": "The person to look up.",
+            "properties": {
+              "account": {
+                "description": "The person's username or full email address, from get_users.",
+                "maxLength": 998,
+                "type": "string"
+              }
+            },
+            "required": [
+              "account"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "get_user_profile",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "description": "One person's profile.",
+                "properties": {
+                  "bot_description": {
+                    "default": "",
+                    "description": "Always empty.",
+                    "title": "Bot Description",
+                    "type": "string"
+                  },
+                  "create_at": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Always null.",
+                    "title": "Create At"
+                  },
+                  "email": {
+                    "default": "",
+                    "description": "The person's email address.",
+                    "title": "Email",
+                    "type": "string"
+                  },
+                  "first_name": {
+                    "default": "",
+                    "description": "The first word of the person's name.",
+                    "title": "First Name",
+                    "type": "string"
+                  },
+                  "is_bot": {
+                    "default": false,
+                    "description": "True if the account is a bot, not a person.",
+                    "title": "Is Bot",
+                    "type": "boolean"
+                  },
+                  "last_name": {
+                    "default": "",
+                    "description": "The rest of the person's name after the first word. Empty if the name is one word.",
+                    "title": "Last Name",
+                    "type": "string"
+                  },
+                  "last_picture_update": {
+                    "default": 0,
+                    "description": "Always 0.",
+                    "title": "Last Picture Update",
+                    "type": "integer"
+                  },
+                  "locale": {
+                    "default": "",
+                    "description": "Always 'en'.",
+                    "title": "Locale",
+                    "type": "string"
+                  },
+                  "name": {
+                    "description": "The person's full display name.",
+                    "title": "Name",
+                    "type": "string"
+                  },
+                  "nickname": {
+                    "default": "",
+                    "description": "Always empty.",
+                    "title": "Nickname",
+                    "type": "string"
+                  },
+                  "position": {
+                    "default": "",
+                    "description": "Always empty.",
+                    "title": "Position",
+                    "type": "string"
+                  },
+                  "roles": {
+                    "default": "",
+                    "description": "Always empty.",
+                    "title": "Roles",
+                    "type": "string"
+                  },
+                  "timezone": {
+                    "additionalProperties": true,
+                    "description": "Always an empty object.",
+                    "title": "Timezone",
+                    "type": "object"
+                  },
+                  "update_at": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Always null.",
+                    "title": "Update At"
+                  },
+                  "username": {
+                    "description": "The part of the email address before the @ (for example, 'john.smith').",
+                    "title": "Username",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "username"
+                ],
+                "title": "UserProfileResponse",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "List the people in the workplace chat, one page at a time.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "request": {
+            "additionalProperties": false,
+            "description": "Which page of people to list.",
+            "properties": {
+              "limit": {
+                "description": "(Optional) How many people to return per page. Default: 100. At least 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "page": {
+                "description": "(Optional) Which page to return, counting from 0. Default: 0.",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "get_users",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "description": "People in the workplace chat, one page.",
+                "properties": {
+                  "page": {
+                    "description": "The page returned, counting from 0.",
+                    "title": "Page",
+                    "type": "integer"
+                  },
+                  "per_page": {
+                    "description": "The limit you asked for.",
+                    "title": "Per Page",
+                    "type": "integer"
+                  },
+                  "total_count": {
+                    "description": "How many people there are, across all pages.",
+                    "title": "Total Count",
+                    "type": "integer"
+                  },
+                  "users": {
+                    "description": "The people on this page.",
+                    "items": {
+                      "description": "One person.",
+                      "properties": {
+                        "email": {
+                          "default": "",
+                          "description": "The person's email address.",
+                          "title": "Email",
+                          "type": "string"
+                        },
+                        "first_name": {
+                          "default": "",
+                          "description": "The first word of the person's name.",
+                          "title": "First Name",
+                          "type": "string"
+                        },
+                        "is_bot": {
+                          "default": false,
+                          "description": "True if the account is a bot, not a person.",
+                          "title": "Is Bot",
+                          "type": "boolean"
+                        },
+                        "last_name": {
+                          "default": "",
+                          "description": "The rest of the person's name after the first word. Empty if the name is one word.",
+                          "title": "Last Name",
+                          "type": "string"
+                        },
+                        "name": {
+                          "description": "The person's full display name.",
+                          "title": "Name",
+                          "type": "string"
+                        },
+                        "nickname": {
+                          "default": "",
+                          "description": "Always empty.",
+                          "title": "Nickname",
+                          "type": "string"
+                        },
+                        "position": {
+                          "default": "",
+                          "description": "Always empty.",
+                          "title": "Position",
+                          "type": "string"
+                        },
+                        "roles": {
+                          "default": "",
+                          "description": "Always empty.",
+                          "title": "Roles",
+                          "type": "string"
+                        },
+                        "username": {
+                          "description": "The part of the email address before the @. Use it or the full email in get_user_profile.",
+                          "title": "Username",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "username"
+                      ],
+                      "title": "UserInfo",
+                      "type": "object"
+                    },
+                    "title": "Users",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "users",
+                  "total_count",
+                  "page",
+                  "per_page"
+                ],
+                "title": "UsersListResponse",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "List the channels and direct messages you belong to, with their members, one page at a\ntime.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "request": {
+            "additionalProperties": false,
+            "description": "Which page of your channels to list.",
+            "properties": {
+              "limit": {
+                "description": "(Optional) How many channels to return per page. Default: 100. At least 1.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "page": {
+                "description": "(Optional) Which page to return, counting from 0. Default: 0.",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "list_channels",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "description": "Your channels and direct messages, one page.",
+                "properties": {
+                  "groups": {
+                    "description": "The channels on this page.",
+                    "items": {
+                      "description": "One channel or direct message.",
+                      "properties": {
+                        "id": {
+                          "description": "The channel's id (for example, 'press_floor'). Pass it as channel_id to the other chat tools.",
+                          "title": "Id",
+                          "type": "string"
+                        },
+                        "member_count": {
+                          "default": 0,
+                          "description": "How many members the channel has.",
+                          "title": "Member Count",
+                          "type": "integer"
+                        },
+                        "members": {
+                          "description": "The channel's members, including those who have not posted.",
+                          "items": {
+                            "description": "Group member information",
+                            "properties": {
+                              "email": {
+                                "title": "Email",
+                                "type": "string"
+                              },
+                              "name": {
+                                "title": "Name",
+                                "type": "string"
+                              },
+                              "user_type": {
+                                "default": "Human",
+                                "title": "User Type",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "email"
+                            ],
+                            "title": "GroupMember",
+                            "type": "object"
+                          },
+                          "title": "Members",
+                          "type": "array"
+                        },
+                        "message_count": {
+                          "default": 0,
+                          "description": "How many messages the channel holds, replies included.",
+                          "title": "Message Count",
+                          "type": "integer"
+                        },
+                        "name": {
+                          "description": "The channel's name. For a direct message it may be the same as the id.",
+                          "title": "Name",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "title": "GroupInfoResponse",
+                      "type": "object"
+                    },
+                    "title": "Groups",
+                    "type": "array"
+                  },
+                  "page": {
+                    "description": "The page returned, counting from 0.",
+                    "title": "Page",
+                    "type": "integer"
+                  },
+                  "per_page": {
+                    "description": "The limit you asked for.",
+                    "title": "Per Page",
+                    "type": "integer"
+                  },
+                  "total_count": {
+                    "description": "How many channels you belong to, across all pages.",
+                    "title": "Total Count",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "groups",
+                  "total_count",
+                  "page",
+                  "per_page"
+                ],
+                "title": "GroupsListResponse",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Post a new message in a channel. Pass channel_id and message. The message starts a new\nthread. Pass topic_id to choose that thread's id.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "request": {
+            "additionalProperties": false,
+            "description": "The message to post.",
+            "properties": {
+              "channel_id": {
+                "description": "The id of the channel to post in, from list_channels (for example, 'press_floor').",
+                "type": "string"
+              },
+              "message": {
+                "description": "The text of the message.",
+                "maxLength": 1000000,
+                "type": "string"
+              },
+              "topic_id": {
+                "description": "(Optional) A topic_id for the thread this message starts, so later calls can name the thread. It must not already start a thread in this channel. Leave it unset to get a random one.",
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "required": [
+              "channel_id",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "post_message",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "description": "The message you posted.",
+                "properties": {
+                  "changed": {
+                    "default": true,
+                    "description": "Always true: the message was posted.",
+                    "title": "Changed",
+                    "type": "boolean"
+                  },
+                  "created_date": {
+                    "description": "When the message was posted, as text such as 'Monday, March 08, 2027 at 09:05:00 PM UTC'.",
+                    "title": "Created Date",
+                    "type": "string"
+                  },
+                  "group_id": {
+                    "description": "The channel it was posted in (your channel_id).",
+                    "title": "Group Id",
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "The new message's message_id, written as '<channel id>/<topic_id>/<unique id>'. Pass it as post_id to the other chat tools.",
+                    "title": "Id",
+                    "type": "string"
+                  },
+                  "is_reply": {
+                    "default": false,
+                    "description": "True if the message was posted as a reply in a thread. False for post_message, and for a reply in a direct message, which is posted as a new message.",
+                    "title": "Is Reply",
+                    "type": "boolean"
+                  },
+                  "text": {
+                    "description": "The text that was posted.",
+                    "title": "Text",
+                    "type": "string"
+                  },
+                  "topic_id": {
+                    "description": "The id of the thread the message is in. A new post starts its own thread.",
+                    "title": "Topic Id",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "group_id",
+                  "topic_id",
+                  "created_date",
+                  "text"
+                ],
+                "title": "MessagePostResponse",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Rename a channel you belong to. Pass channel_id and new_name. Only the name changes: the\nid, messages and members stay the same. A notice about the rename is posted in the channel.\nA direct message cannot be renamed. Renaming a channel to the name it has changes nothing.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "request": {
+            "additionalProperties": false,
+            "description": "The channel to rename, and its new name.",
+            "properties": {
+              "channel_id": {
+                "description": "The id of the channel to rename, from list_channels (for example, 'press_floor'). The id stays the same.",
+                "type": "string"
+              },
+              "new_name": {
+                "description": "The new name: lowercase letters, digits, hyphens or underscores, no spaces, at most 80 characters (for example, 'eng-platform'). A leading '#' is ignored.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "channel_id",
+              "new_name"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "rename_channel",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "description": "The channel you renamed.",
+                "properties": {
+                  "changed": {
+                    "description": "False when the channel already had that name.",
+                    "title": "Changed",
+                    "type": "boolean"
+                  },
+                  "id": {
+                    "description": "The channel's id. A rename does not change it.",
+                    "title": "Id",
+                    "type": "string"
+                  },
+                  "message_id": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "The message_id of the notice about the rename posted in the channel. Null when nothing changed.",
+                    "title": "Message Id"
+                  },
+                  "new_name": {
+                    "description": "The channel's name after the rename.",
+                    "title": "New Name",
+                    "type": "string"
+                  },
+                  "old_name": {
+                    "description": "The channel's name before the rename.",
+                    "title": "Old Name",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "changed",
+                  "old_name",
+                  "new_name"
+                ],
+                "title": "ChannelRenameResponse",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Reply in a thread. Pass channel_id, message, and either post_id or topic_id. In a\ndirect message, the reply is posted as a new message instead.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "request": {
+            "additionalProperties": false,
+            "description": "The reply, and the thread it goes in.",
+            "properties": {
+              "channel_id": {
+                "description": "The id of the channel that holds the thread, from list_channels (for example, 'press_floor').",
+                "type": "string"
+              },
+              "message": {
+                "description": "The text of the reply.",
+                "maxLength": 1000000,
+                "type": "string"
+              },
+              "post_id": {
+                "description": "(Optional) The message_id of any message in the thread (for example, 'press_floor/pf0001/pf0001'), from get_channel_history or get_thread_replies. A topic_id also works here. Give exactly one of post_id or topic_id.",
+                "nullable": true,
+                "type": "string"
+              },
+              "topic_id": {
+                "description": "(Optional) The topic_id of a thread. The newest message in that thread is the one used. Give exactly one of post_id or topic_id.",
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "required": [
+              "channel_id",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "name": "reply_to_thread",
+      "outputSchema": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "description": "The message you posted.",
+                "properties": {
+                  "changed": {
+                    "default": true,
+                    "description": "Always true: the message was posted.",
+                    "title": "Changed",
+                    "type": "boolean"
+                  },
+                  "created_date": {
+                    "description": "When the message was posted, as text such as 'Monday, March 08, 2027 at 09:05:00 PM UTC'.",
+                    "title": "Created Date",
+                    "type": "string"
+                  },
+                  "group_id": {
+                    "description": "The channel it was posted in (your channel_id).",
+                    "title": "Group Id",
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "The new message's message_id, written as '<channel id>/<topic_id>/<unique id>'. Pass it as post_id to the other chat tools.",
+                    "title": "Id",
+                    "type": "string"
+                  },
+                  "is_reply": {
+                    "default": false,
+                    "description": "True if the message was posted as a reply in a thread. False for post_message, and for a reply in a direct message, which is posted as a new message.",
+                    "title": "Is Reply",
+                    "type": "boolean"
+                  },
+                  "text": {
+                    "description": "The text that was posted.",
+                    "title": "Text",
+                    "type": "string"
+                  },
+                  "topic_id": {
+                    "description": "The id of the thread the message is in. A new post starts its own thread.",
+                    "title": "Topic Id",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "group_id",
+                  "topic_id",
+                  "created_date",
+                  "text"
+                ],
+                "title": "MessagePostResponse",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "conflict",
+                      "forbidden",
+                      "internal",
+                      "invalid_input",
+                      "no_caller",
+                      "not_found",
+                      "too_large",
+                      "unavailable",
+                      "wrong_state"
+                    ],
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "data",
+          "error"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+name: Task or grading issue
+description: A check graded a run wrong, or a run came out VOID when it should not have.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form when a grade looks wrong. Each trial's verdict is in `<job>/<trial>/verifier/`: `reward.json` holds the reward, and `grade.json` holds each check's verdict, the judge's reasons, and `runHealth.reasons` for a VOID run. Remove keys and private data before you paste anything.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What went wrong
+      options:
+        - A check passed when it should have failed
+        - A check failed when it should have passed
+        - The run is VOID, but the world ran as the task wrote it
+        - The run should be VOID, but it was graded
+        - The grade is INCOMPLETE (no reward.json)
+        - The task itself is wrong (a check, a coworker, an event or a seed file)
+    validations:
+      required: true
+  - type: input
+    id: task
+    attributes:
+      label: Task
+      description: The task's slug, such as first-task.
+    validations:
+      required: true
+  - type: input
+    id: check
+    attributes:
+      label: Check id
+      description: The id of the check, from grade.json. Leave it empty for a VOID or INCOMPLETE run.
+  - type: textarea
+    id: verdict
+    attributes:
+      label: The verdict and its reasons
+      description: That check's entry from grade.json, with the judge's reasoning. For a VOID run, paste `runHealth.reasons`.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it is wrong
+      description: What the agent actually did, with the tool calls, messages or files that show it.
+    validations:
+      required: true
+  - type: input
+    id: judge
+    attributes:
+      label: Judge model
+      description: The judge model, if you set CB_JUDGE_MODEL. Leave it empty for the default.
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: The output of `git rev-parse HEAD` in the repo you packaged the task from.
+    validations:
+      required: true
+  - type: checkboxes
+    id: snapshot
+    attributes:
+      label: Snapshot
+      options:
+        - label: I can share the trial's final_snapshot.tar.gz if a maintainer asks for it.
