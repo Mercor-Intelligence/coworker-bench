@@ -1735,6 +1735,17 @@ class Coordinator:
                 else None
             )
             if retry_at is not None:
+                if self._closed:
+                    # `_schedule_backoff_retry` settles queued last tries immediately after run end, before this
+                    # dispatch is appended to the occurrence, so record `run_ended` directly here.
+                    return ActionDispatch(
+                        action_id=action.action_id,
+                        action_type=action.type,
+                        status="skipped",
+                        started_at=started_at,
+                        completed_at=utc_now(),
+                        output={"reason": lifecycle.RUN_ENDED},
+                    )
                 return ActionDispatch(
                     action_id=action.action_id,
                     action_type=action.type,
