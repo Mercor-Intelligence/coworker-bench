@@ -138,7 +138,10 @@ class LoopAgent:
         response: ModelResponse | None = None
         try:
             response = await self._generate_response()
-        except Timeout:
+        except Timeout as e:
+            if is_provider_outage(e):
+                logger.bind(message_type="response").error(f"Provider outage on response timeout: {e!r}")
+                raise
             logger.bind(message_type="response").error("Response timed out, continuing with next step")
             return
         except Exception as e:

@@ -34,7 +34,7 @@ def _timeout(cause: BaseException | None = None) -> Timeout:
             return e
 
 
-def _run(monkeypatch, acompletion, timeout: float = 1.5):
+def _run(monkeypatch, acompletion, timeout: float = 1.5, max_steps: int = 50):
     agent = loop.LoopAgent(
         AgentRunInput(
             trajectory_id="t",
@@ -42,7 +42,7 @@ def _run(monkeypatch, acompletion, timeout: float = 1.5):
             mcp_gateway_url="http://127.0.0.1:1/mcp/",
             orchestrator_model="openai/m",
             orchestrator_extra_args=None,
-            agent_config_values={"timeout": timeout, "max_steps": 50, "llm_response_timeout": 0.2},
+            agent_config_values={"timeout": timeout, "max_steps": max_steps, "llm_response_timeout": 0.2},
         )
     )
 
@@ -161,3 +161,29 @@ def test_an_answer_resets_the_count():
         return llm_timeouts_in_a_row_ctx.get()
 
     assert asyncio.run(go()) == 0
+
+
+@pytest.mark.parametrize(
+    "cause",
+    [
+        httpx.ConnectTimeout("connect timed out"),
+        httpx.ReadTimeout("read timed out"),
+    ],
+)
+def test_exhausted_timeout_retries_end_the_run_as_outage_instead_of_step_cap(monkeypatch, cause):
+    """When `generate_response` exhausts its retries on `Timeout` before the episode deadline, the loop ends
+    the run as a provider outage instead of continuing to `step_cap`.
+    """
+    calls = []
+
+    async def no_sleep(*a, **k):
+        pass
+
+    async def always_times_out(**kw):
+        calls.append(1)
+        raise _timeout(cause)
+
+    monkeypatch.setattr(asyncio, "sleep", no_sleep)
+    out = _run(monkeypatch, always_times_out, timeout=60.0, max_steps=2)
+    assert (out.status, out.limit, out.fault, out.ended) == ("error", None, "provider", "outage")
+    assert len(calls) == llm._MAX_RETRIES
