@@ -3,7 +3,7 @@
 The coordinator writes the same shapes for coworkers (src/coworker_bench/environment/coordinator/agents/models.py).
 """
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterator
 from enum import StrEnum
 from typing import Any, Literal
 
@@ -103,6 +103,16 @@ class AgentTrajectoryOutput(BaseModel):
         if not isinstance(messages, list):
             return messages
         return normalize_messages_for_report(messages)
+
+    @field_validator("messages", mode="after")
+    @classmethod
+    def _materialize_content(cls, messages: list[LitellmAnyMessage]) -> list[LitellmAnyMessage]:
+        """Keep tool results reusable across the checkpoint, coworker and final trajectory writes."""
+        for message in messages:
+            # Pydantic validates Iterable content lazily. The first JSON dump would exhaust it.
+            if isinstance(message, dict) and isinstance(content := message.get("content"), Iterator):
+                message["content"] = list(content)
+        return messages
 
 
 AgentImpl = Callable[[AgentRunInput], Awaitable[AgentTrajectoryOutput]]

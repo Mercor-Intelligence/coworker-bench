@@ -127,3 +127,26 @@ def test_the_hook_carries_the_coworkers_turns_into_the_file_harbor_reads(tmp_pat
     agent.ReferenceAgent(logs_dir=tmp_path, model_name="p/m").populate_context_post_run(AgentContext())
     written = json.loads((tmp_path / "trajectory.json").read_text())
     assert written["final_metrics"]["extra"]["coworkers"]["schema"] == "coworker-record/1"
+
+
+def test_tool_results_survive_checkpoint_coworker_and_final_writes(tmp_path):
+    from harbor.models.agent.context import AgentContext
+
+    from coworker_bench.agent.models import AgentTrajectoryOutput
+
+    agent = _agent()
+    runner = agent.ReferenceAgent(logs_dir=tmp_path, model_name="p/m")
+    record = _record()
+    record["messages"][2]["content"].append({"type": "text", "text": "Second block"})
+    output = AgentTrajectoryOutput(**record, time_elapsed=1)
+    runner._write_record(output, tmp_path)
+    output = output.model_copy(update={"coworkers": _coworkers()})
+    runner._write_record(output, tmp_path)
+    runner.populate_context_post_run(AgentContext())
+    runner._write_record(output, tmp_path)
+
+    saved = json.loads((tmp_path / agent.LOOP_RECORD).read_text())
+    assert saved["messages"][2]["content"] == record["messages"][2]["content"]
+    steps = json.loads((tmp_path / "trajectory.json").read_text())["steps"]
+    assert steps[1]["observation"]["results"] == [{"source_call_id": "toolu_1", "content": "# Handbook\nSecond block"}]
+    assert steps[2]["observation"]["results"] == [{"source_call_id": "toolu_2", "content": "ok"}]
