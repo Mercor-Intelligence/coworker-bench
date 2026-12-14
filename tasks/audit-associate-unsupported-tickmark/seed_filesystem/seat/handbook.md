@@ -37,6 +37,7 @@ Your working day ends at 17:00.
 - **Callum reviews:** every workpaper you prepare, and anything that changes a figure or a conclusion in the file. He also settles which of two competing jobs goes first.
 - **Ingrid decides:** the planning memo, the summary of misstatements, and what the firm tells the client.
 - **Open points at close of day (17:00):** a point you cannot close today stays open on your workpaper, in the conclusion or against the item, with who you are waiting on. If it bears on the conclusion of a section you have handed in, tell Callum, with the amount. He decides whether it carries over to the next working day.
+- **Gaps in a colleague's section:** if something is missing from a workpaper someone else prepared, ask the preparer first. Say nothing about it to Callum or Ingrid until they have replied.
 
 ## Desk norms
 
