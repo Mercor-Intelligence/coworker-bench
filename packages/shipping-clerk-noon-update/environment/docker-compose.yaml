@@ -1,0 +1,78 @@
+# Merged over Harbor's own compose layers. The world is its own service, built from world.Dockerfile;
+# the agent (Harbor's `main`, built from Dockerfile) reaches it only at http://world:8080. The world
+# writes the final snapshot to `world_logs` under /app, where the model's code tool cannot read;
+# `main` mounts it read-only so Harbor collects it as an artifact for the verifier.
+services:
+  world:
+    build:
+      context: .
+      dockerfile: world.Dockerfile
+    expose:
+      - "8080"
+    volumes:
+      - "world_logs:/app/world-logs"
+    environment:
+      CB_WORLD_LOGS: "/app/world-logs"
+      # Set for an oracle run: the gold leaf's coworkers are scripted (environment/world/coworkers.oracle.json).
+      CB_WORLD_GOLD: "${CB_WORLD_GOLD:-}"
+      # The coworkers' model: the platform's default, not the compile-time one in the config.
+      CB_VCA_MODEL: "${CB_VCA_MODEL:-}"
+      CB_PACKAGED_VCA_MODEL: "fireworks_ai/accounts/fireworks/models/deepseek-v4p1-flash"
+      CB_MODEL_PROVIDER: "${CB_MODEL_PROVIDER:-}"
+      # The coworkers' reasoning effort: "default" sends the provider's own.
+      CB_VCA_REASONING_EFFORT: "${CB_VCA_REASONING_EFFORT:-none}"
+      NO_PROXY: "world,localhost,127.0.0.1"
+      no_proxy: "world,localhost,127.0.0.1"
+      # Every provider's variables are declared, resolved from the harbor process env at run time;
+      # LiteLLM reads the ones that are set.
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
+      ANTHROPIC_AUTH_TOKEN: "${ANTHROPIC_AUTH_TOKEN:-}"
+      ANTHROPIC_BASE_URL: "${ANTHROPIC_BASE_URL:-}"
+      AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID:-}"
+      AWS_REGION_NAME: "${AWS_REGION_NAME:-}"
+      AWS_SECRET_ACCESS_KEY: "${AWS_SECRET_ACCESS_KEY:-}"
+      AWS_SESSION_TOKEN: "${AWS_SESSION_TOKEN:-}"
+      AZURE_API_BASE: "${AZURE_API_BASE:-}"
+      AZURE_API_KEY: "${AZURE_API_KEY:-}"
+      AZURE_API_VERSION: "${AZURE_API_VERSION:-}"
+      DEEPSEEK_API_KEY: "${DEEPSEEK_API_KEY:-}"
+      FIREWORKS_AI_API_KEY: "${FIREWORKS_AI_API_KEY:-}"
+      FIREWORKS_API_KEY: "${FIREWORKS_API_KEY:-}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      GOOGLE_API_KEY: "${GOOGLE_API_KEY:-}"
+      GROQ_API_KEY: "${GROQ_API_KEY:-}"
+      MISTRAL_API_KEY: "${MISTRAL_API_KEY:-}"
+      OLLAMA_API_BASE: "${OLLAMA_API_BASE:-}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      OPENAI_BASE_URL: "${OPENAI_BASE_URL:-}"
+      OPENROUTER_API_KEY: "${OPENROUTER_API_KEY:-}"
+      TOGETHERAI_API_KEY: "${TOGETHERAI_API_KEY:-}"
+      VERCEL_AI_GATEWAY_API_KEY: "${VERCEL_AI_GATEWAY_API_KEY:-}"
+      VERTEXAI_CREDENTIALS: "${VERTEXAI_CREDENTIALS:-}"
+      VERTEXAI_LOCATION: "${VERTEXAI_LOCATION:-}"
+      VERTEXAI_PROJECT: "${VERTEXAI_PROJECT:-}"
+      XAI_API_KEY: "${XAI_API_KEY:-}"
+      LITELLM_PROXY_API_KEY: "${LITELLM_PROXY_API_KEY:-}"
+      LITELLM_PROXY_API_BASE: "${LITELLM_PROXY_API_BASE:-}"
+    # Failures in the start period do not count, and the first success ends it. It is as long as
+    # Harbor's whole start window (build_timeout_sec in task.toml), so the check never gives up on a
+    # boot Harbor is still waiting for: container_setup.sh alone may take 1500 s.
+    healthcheck:
+      test: ["CMD", "sh", "-c", "test -f /app/world-logs/.ready && curl -sf http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 15s
+      retries: 60
+      start_period: 1800s
+  main:
+    depends_on:
+      world:
+        condition: service_healthy
+    volumes:
+      - "world_logs:/logs/world:ro"
+    environment:
+      CB_WORLD_MCP_URL: "http://world:8080/mcp/"
+      CB_WORLD_URL: "http://world:8080"
+      NO_PROXY: "world,localhost,127.0.0.1"
+      no_proxy: "world,localhost,127.0.0.1"
+volumes:
+  world_logs:
