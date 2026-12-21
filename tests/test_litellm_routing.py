@@ -218,6 +218,48 @@ def test_the_gateway_hands_the_request_to_litellm_unchanged(client):
     assert client.calls == [BODY]
 
 
+def test_the_gateway_drops_an_effort_the_model_map_does_not_know(client, monkeypatch):
+    """LiteLLM rejects the whole request over `reasoning_effort` when its map has no entry for the
+    model, so the judge would grade nothing; the effort is dropped and the rest is sent as it came."""
+    import litellm
+
+    monkeypatch.setattr(litellm, "supports_reasoning", lambda **kw: False)
+    monkeypatch.setattr(gateway, "_WARNED_MODELS", set())
+    body = {**BODY, "output_config": {"effort": "high", "format": {"type": "json_schema"}}}
+    assert client.post("/v1/messages", json=body, headers=AUTH).status_code == 200
+    assert client.calls[0]["output_config"] == {"format": {"type": "json_schema"}}
+
+
+def test_the_gateway_drops_an_output_config_that_held_only_the_effort(client, monkeypatch):
+    import litellm
+
+    monkeypatch.setattr(litellm, "supports_reasoning", lambda **kw: False)
+    monkeypatch.setattr(gateway, "_WARNED_MODELS", set())
+    client.post("/v1/messages", json={**BODY, "output_config": {"effort": "high"}}, headers=AUTH)
+    assert "output_config" not in client.calls[0]
+
+
+def test_the_gateway_keeps_an_effort_the_model_map_knows(client, monkeypatch):
+    import litellm
+
+    monkeypatch.setattr(litellm, "supports_reasoning", lambda **kw: True)
+    client.post("/v1/messages", json={**BODY, "output_config": {"effort": "high"}}, headers=AUTH)
+    assert client.calls[0]["output_config"] == {"effort": "high"}
+
+
+def test_a_claude_judge_keeps_its_effort_without_asking_the_map(client, monkeypatch):
+    """Anthropic takes `output_config.effort` itself, so no map lookup stands between it and the request."""
+    import litellm
+
+    def supports_reasoning(**kw):
+        raise AssertionError("no map lookup for an Anthropic model")
+
+    monkeypatch.setattr(litellm, "supports_reasoning", supports_reasoning)
+    body = {**BODY, "model": "claude-opus-5-5", "output_config": {"effort": "high"}}
+    client.post("/v1/messages", json=body, headers=AUTH)
+    assert client.calls[0]["output_config"] == {"effort": "high"}
+
+
 def test_the_gateway_streams_the_replies_events(client):
     reply = client.post("/v1/messages", json={**BODY, "stream": True}, headers=AUTH)
     assert reply.headers["content-type"].startswith("text/event-stream")
