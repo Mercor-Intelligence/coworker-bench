@@ -4,8 +4,11 @@ The judge is Claude Code, which speaks only the Anthropic Messages API. To call 
 the way every other model call in Coworker Bench is made, `serve` starts a small server on 127.0.0.1
 for the length of one judge session. Claude Code is pointed at it (`ANTHROPIC_BASE_URL`); each request
 goes to `litellm.anthropic.messages.acreate`, which uses the provider and key LiteLLM finds for the
-model string, and the reply comes back in the Messages format. Nothing here changes a request's
-parameters: the body Claude Code sent is the body LiteLLM gets, with the model name as sent.
+model string, and the reply comes back in the Messages format. The body Claude Code sent is the body
+LiteLLM gets, with one exception: when the provider refuses the request over `output_config.effort`,
+the gateway drops the effort and asks once more. Nothing is dropped before a call is tried, so a model
+that takes the effort keeps it and only a request that would otherwise fail is graded at the
+provider's default effort.
 """
 
 from __future__ import annotations
@@ -13,13 +16,24 @@ from __future__ import annotations
 import json
 import secrets
 import socket
+import sys
 import threading
 import time
 from collections.abc import AsyncIterator, Iterator
 from contextlib import contextmanager
 from typing import Any
 
+import litellm
+from litellm.exceptions import UnsupportedParamsError
+
 STARTUP_TIMEOUT_SEC = 20
+# A model is named on stderr once, however many calls it makes and however many threads make them.
+_WARNED_MODELS: set[str] = set()
+_WARNED_LOCK = threading.Lock()
+
+# A provider that does not take reasoning_effort says so in one of these ways; anything else is a
+# different failure and keeps its own error path.
+_EFFORT_REFUSALS = ("reasoning_effort", "reasoning effort", "unsupported parameter", "does not support parameters")
 
 
 def _error(status: int, message: str, kind: str = "api_error"):
@@ -35,12 +49,47 @@ def _status(exc: BaseException) -> int:
 
 
 def _is_anthropic(model: str) -> bool:
-    import litellm
-
     try:
         return litellm.get_llm_provider(model)[1] == "anthropic"
     except Exception:  # noqa: BLE001 - not a model LiteLLM can place; the call reports it
         return False
+
+
+def refuses_effort(exc: BaseException) -> bool:
+    """Whether `exc` is the provider turning down the request because it does not take the effort.
+
+    LiteLLM rejects parameters its model cost map says the provider does not accept with
+    `UnsupportedParamsError`; some providers report the same thing in their own words.
+    """
+    if isinstance(exc, UnsupportedParamsError):
+        return True
+    message = str(exc).lower()
+    return any(marker in message for marker in _EFFORT_REFUSALS)
+
+
+def drop_effort(body: dict[str, Any]) -> bool:
+    """Remove `output_config.effort` from `body`, reporting whether there was one to remove."""
+    output_config = body.get("output_config")
+    if not isinstance(output_config, dict) or "effort" not in output_config:
+        return False
+    rest = {key: value for key, value in output_config.items() if key != "effort"}
+    if rest:
+        body["output_config"] = rest
+    else:
+        body.pop("output_config")
+    return True
+
+
+def _warn_once(model: str) -> None:
+    with _WARNED_LOCK:
+        if model in _WARNED_MODELS:
+            return
+        _WARNED_MODELS.add(model)
+    print(
+        f"[grade] ⚠ no reasoning effort for {model!r}: its provider refused the judge's call over it. "
+        f"The judge runs at the provider's default effort.",
+        file=sys.stderr,
+    )
 
 
 def make_app(token: str):
@@ -54,8 +103,6 @@ def make_app(token: str):
         return secrets.compare_digest(request.headers.get("x-api-key", bearer), token)
 
     async def messages(request: Request):
-        import litellm
-
         if not authorized(request):
             return _error(401, "invalid x-api-key", "authentication_error")
         try:
@@ -69,7 +116,13 @@ def make_app(token: str):
         try:
             result = await litellm.anthropic.messages.acreate(**body)
         except Exception as exc:  # noqa: BLE001 - every provider error becomes an Anthropic-style one
-            return _error(_status(exc), str(exc))
+            if not refuses_effort(exc) or not drop_effort(body):
+                return _error(_status(exc), str(exc))
+            _warn_once(model)
+            try:
+                result = await litellm.anthropic.messages.acreate(**body)
+            except Exception as retried:  # noqa: BLE001 - the retry's failure is reported as it came
+                return _error(_status(retried), str(retried))
         if not body.get("stream"):
             return JSONResponse(result)
 
