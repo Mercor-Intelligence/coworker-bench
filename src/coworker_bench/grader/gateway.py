@@ -5,8 +5,10 @@ the way every other model call in Coworker Bench is made, `serve` starts a small
 for the length of one judge session. Claude Code is pointed at it (`ANTHROPIC_BASE_URL`); each request
 goes to `litellm.anthropic.messages.acreate`, which uses the provider and key LiteLLM finds for the
 model string, and the reply comes back in the Messages format. The body Claude Code sent is the body
-LiteLLM gets, with one exception: `output_config.effort` is dropped for a model LiteLLM's own map
-does not know, because the provider rejects the whole request over it.
+LiteLLM gets, with one exception: when the provider refuses the request over `output_config.effort`,
+the gateway drops the effort and asks once more. Nothing is dropped before a call is tried, so a model
+that takes the effort keeps it and only a request that would otherwise fail is graded at the
+provider's default effort.
 """
 
 from __future__ import annotations
@@ -21,9 +23,17 @@ from collections.abc import AsyncIterator, Iterator
 from contextlib import contextmanager
 from typing import Any
 
+import litellm
+from litellm.exceptions import UnsupportedParamsError
+
 STARTUP_TIMEOUT_SEC = 20
-# The models warned about once each, so a session of many calls says nothing new every time.
+# A model is named on stderr once, however many calls it makes and however many threads make them.
 _WARNED_MODELS: set[str] = set()
+_WARNED_LOCK = threading.Lock()
+
+# A provider that does not take reasoning_effort says so in one of these ways; anything else is a
+# different failure and keeps its own error path.
+_EFFORT_REFUSALS = ("reasoning_effort", "reasoning effort", "unsupported parameter", "does not support parameters")
 
 
 def _error(status: int, message: str, kind: str = "api_error"):
@@ -39,47 +49,47 @@ def _status(exc: BaseException) -> int:
 
 
 def _is_anthropic(model: str) -> bool:
-    import litellm
-
     try:
         return litellm.get_llm_provider(model)[1] == "anthropic"
     except Exception:  # noqa: BLE001 - not a model LiteLLM can place; the call reports it
         return False
 
 
-def drop_unknown_effort(body: dict[str, Any]) -> None:
-    """Remove `output_config.effort` from `body` when LiteLLM's model map has no entry for the model.
+def refuses_effort(exc: BaseException) -> bool:
+    """Whether `exc` is the provider turning down the request because it does not take the effort.
 
-    LiteLLM decides whether a provider takes reasoning parameters from its model cost map, which it
-    reads from disk and otherwise fetches from GitHub at start-up. A model the map does not know makes
-    LiteLLM reject the whole request (`UnsupportedParamsError: ... does not support parameters:
-    ['reasoning_effort']`), and the judge then reports `judge_unavailable` on every check instead of a
-    grade. Anthropic's own models take the effort natively, so their requests pass as sent.
+    LiteLLM rejects parameters its model cost map says the provider does not accept with
+    `UnsupportedParamsError`; some providers report the same thing in their own words.
     """
-    model = str(body.get("model") or "")
-    output_config = body.get("output_config")
-    if not isinstance(output_config, dict) or "effort" not in output_config or _is_anthropic(model):
-        return
-    import litellm
+    if isinstance(exc, UnsupportedParamsError):
+        return True
+    message = str(exc).lower()
+    return any(marker in message for marker in _EFFORT_REFUSALS)
 
-    try:
-        supported = litellm.supports_reasoning(model=model)
-    except Exception:  # noqa: BLE001 - no answer about the map: send the request as it came
-        return
-    if supported:
-        return
+
+def drop_effort(body: dict[str, Any]) -> bool:
+    """Remove `output_config.effort` from `body`, reporting whether there was one to remove."""
+    output_config = body.get("output_config")
+    if not isinstance(output_config, dict) or "effort" not in output_config:
+        return False
     rest = {key: value for key, value in output_config.items() if key != "effort"}
     if rest:
         body["output_config"] = rest
     else:
         body.pop("output_config")
-    if model not in _WARNED_MODELS:
+    return True
+
+
+def _warn_once(model: str) -> None:
+    with _WARNED_LOCK:
+        if model in _WARNED_MODELS:
+            return
         _WARNED_MODELS.add(model)
-        print(
-            f"[grade] ⚠ no reasoning effort for {model!r}: LiteLLM's model map has no entry for it, "
-            f"so its provider would reject the judge's call. The judge runs at the provider's default effort.",
-            file=sys.stderr,
-        )
+    print(
+        f"[grade] ⚠ no reasoning effort for {model!r}: its provider refused the judge's call over it. "
+        f"The judge runs at the provider's default effort.",
+        file=sys.stderr,
+    )
 
 
 def make_app(token: str):
@@ -93,8 +103,6 @@ def make_app(token: str):
         return secrets.compare_digest(request.headers.get("x-api-key", bearer), token)
 
     async def messages(request: Request):
-        import litellm
-
         if not authorized(request):
             return _error(401, "invalid x-api-key", "authentication_error")
         try:
@@ -105,11 +113,16 @@ def make_app(token: str):
         beta = request.headers.get("anthropic-beta")
         if beta and _is_anthropic(model):
             body["extra_headers"] = {**body.get("extra_headers", {}), "anthropic-beta": beta}
-        drop_unknown_effort(body)
         try:
             result = await litellm.anthropic.messages.acreate(**body)
         except Exception as exc:  # noqa: BLE001 - every provider error becomes an Anthropic-style one
-            return _error(_status(exc), str(exc))
+            if not refuses_effort(exc) or not drop_effort(body):
+                return _error(_status(exc), str(exc))
+            _warn_once(model)
+            try:
+                result = await litellm.anthropic.messages.acreate(**body)
+            except Exception as retried:  # noqa: BLE001 - the retry's failure is reported as it came
+                return _error(_status(retried), str(retried))
         if not body.get("stream"):
             return JSONResponse(result)
 

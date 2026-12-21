@@ -218,46 +218,131 @@ def test_the_gateway_hands_the_request_to_litellm_unchanged(client):
     assert client.calls == [BODY]
 
 
-def test_the_gateway_drops_an_effort_the_model_map_does_not_know(client, monkeypatch):
-    """LiteLLM rejects the whole request over `reasoning_effort` when its map has no entry for the
-    model, so the judge would grade nothing; the effort is dropped and the rest is sent as it came."""
-    import litellm
-
-    monkeypatch.setattr(litellm, "supports_reasoning", lambda **kw: False)
+@pytest.fixture(autouse=True)
+def fresh_warnings(monkeypatch):
     monkeypatch.setattr(gateway, "_WARNED_MODELS", set())
+
+
+@pytest.fixture
+def refusing_effort(monkeypatch):
+    """The provider turns down every request that carries `output_config.effort`, and takes the rest."""
+    import litellm
+    from litellm.exceptions import UnsupportedParamsError
+
+    calls = []
+
+    async def acreate(**kw):
+        calls.append(kw)
+        if "effort" in (kw.get("output_config") or {}):
+            raise UnsupportedParamsError(
+                message="This model does not support parameters: ['reasoning_effort'].",
+                model=kw["model"],
+            )
+        return {
+            "id": "msg_1",
+            "type": "message",
+            "role": "assistant",
+            "content": [{"type": "text", "text": "OK"}],
+            "stop_reason": "end_turn",
+            "usage": {"input_tokens": 1, "output_tokens": 1},
+        }
+
+    monkeypatch.setattr(litellm.anthropic.messages, "acreate", acreate)
+    return calls
+
+
+def test_a_refused_effort_is_dropped_and_the_call_retried_once(refusing_effort):
+    """LiteLLM's map decides whether a provider takes `reasoning_effort`, and a model it cannot place
+    is refused over that one parameter. The request is sent as it came, then retried without the
+    effort, so the judge grades instead of reporting `judge_unavailable`."""
+    from starlette.testclient import TestClient
+
+    http = TestClient(gateway.make_app("tok"))
     body = {**BODY, "output_config": {"effort": "high", "format": {"type": "json_schema"}}}
+    assert http.post("/v1/messages", json=body, headers=AUTH).status_code == 200
+    assert refusing_effort[0]["output_config"] == {"effort": "high", "format": {"type": "json_schema"}}
+    assert refusing_effort[1]["output_config"] == {"format": {"type": "json_schema"}}
+
+
+def test_an_output_config_that_held_only_the_effort_goes_away_entirely(refusing_effort):
+    from starlette.testclient import TestClient
+
+    http = TestClient(gateway.make_app("tok"))
+    http.post("/v1/messages", json={**BODY, "output_config": {"effort": "high"}}, headers=AUTH)
+    assert len(refusing_effort) == 2 and "output_config" not in refusing_effort[1]
+
+
+def test_an_effort_the_provider_takes_is_sent_once_and_untouched(client):
+    """A model whose provider accepts the effort is never graded at a different effort."""
+    body = {**BODY, "output_config": {"effort": "high"}}
     assert client.post("/v1/messages", json=body, headers=AUTH).status_code == 200
-    assert client.calls[0]["output_config"] == {"format": {"type": "json_schema"}}
+    assert client.calls == [{**BODY, "output_config": {"effort": "high"}}]
 
 
-def test_the_gateway_drops_an_output_config_that_held_only_the_effort(client, monkeypatch):
+def test_another_failure_is_not_retried_and_is_reported_as_it_came(client, monkeypatch):
     import litellm
 
-    monkeypatch.setattr(litellm, "supports_reasoning", lambda **kw: False)
-    monkeypatch.setattr(gateway, "_WARNED_MODELS", set())
-    client.post("/v1/messages", json={**BODY, "output_config": {"effort": "high"}}, headers=AUTH)
-    assert "output_config" not in client.calls[0]
+    calls = []
+
+    class OutOfCredit(Exception):
+        status_code = 402
+
+    async def acreate(**kw):
+        calls.append(kw)
+        raise OutOfCredit("no credit")
+
+    monkeypatch.setattr(litellm.anthropic.messages, "acreate", acreate)
+    reply = client.post("/v1/messages", json={**BODY, "output_config": {"effort": "high"}}, headers=AUTH)
+    assert reply.status_code == 402 and reply.json()["error"]["message"] == "no credit"
+    assert len(calls) == 1 and calls[0]["output_config"] == {"effort": "high"}
 
 
-def test_the_gateway_keeps_an_effort_the_model_map_knows(client, monkeypatch):
+def test_a_failure_that_names_no_effort_is_not_treated_as_one(client, monkeypatch):
     import litellm
 
-    monkeypatch.setattr(litellm, "supports_reasoning", lambda **kw: True)
-    client.post("/v1/messages", json={**BODY, "output_config": {"effort": "high"}}, headers=AUTH)
-    assert client.calls[0]["output_config"] == {"effort": "high"}
+    calls = []
+
+    async def acreate(**kw):
+        calls.append(kw)
+        raise ValueError("the provider said no")
+
+    monkeypatch.setattr(litellm.anthropic.messages, "acreate", acreate)
+    reply = client.post("/v1/messages", json={**BODY, "output_config": {"effort": "high"}}, headers=AUTH)
+    assert reply.status_code == 500 and "the provider said no" in reply.json()["error"]["message"]
+    assert len(calls) == 1
 
 
-def test_a_claude_judge_keeps_its_effort_without_asking_the_map(client, monkeypatch):
+def test_a_provider_that_names_the_parameter_in_its_own_words_also_gets_the_retry(client, monkeypatch):
+    import litellm
+
+    calls = []
+
+    async def acreate(**kw):
+        calls.append(kw)
+        if "effort" in (kw.get("output_config") or {}):
+            raise ValueError('Invalid JSON payload received. Unknown name "reasoning_effort": Cannot find field.')
+        return {"content": [{"type": "text", "text": "OK"}]}
+
+    monkeypatch.setattr(litellm.anthropic.messages, "acreate", acreate)
+    reply = client.post("/v1/messages", json={**BODY, "output_config": {"effort": "low"}}, headers=AUTH)
+    assert reply.status_code == 200 and len(calls) == 2 and "output_config" not in calls[1]
+
+
+def test_a_claude_judge_sends_its_effort_as_it_came(client):
     """Anthropic takes `output_config.effort` itself, so no map lookup stands between it and the request."""
-    import litellm
-
-    def supports_reasoning(**kw):
-        raise AssertionError("no map lookup for an Anthropic model")
-
-    monkeypatch.setattr(litellm, "supports_reasoning", supports_reasoning)
     body = {**BODY, "model": "claude-opus-5-5", "output_config": {"effort": "high"}}
     client.post("/v1/messages", json=body, headers=AUTH)
-    assert client.calls[0]["output_config"] == {"effort": "high"}
+    assert client.calls == [body]
+
+
+def test_the_warning_is_said_once_per_model_even_from_many_threads(monkeypatch, capsys):
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(8) as pool:
+        list(pool.map(gateway._warn_once, ["openai/gpt-x"] * 16))
+    gateway._warn_once("openai/gpt-x")
+    said = capsys.readouterr().err
+    assert said.count("openai/gpt-x") == 1
 
 
 def test_the_gateway_streams_the_replies_events(client):
